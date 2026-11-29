@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OodaTap — Passive Detection for Hybrid Human+Agentic OODA Loops</title>
+  <meta name="description" content="Detect autonomous and hybrid human+agentic OODA loops passively from encrypted network telemetry (.pcap, .pcapng, Zeek, Suricata) without decrypting TLS.">
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #111c33;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top center, #0d1b35 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 72px; }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; color: #f8fafc; }
+    .tag {
+      font-family: var(--mono); font-size: 0.75rem; padding: 2px 8px;
+      border-radius: 999px; border: 1px solid #1e3a5f; background: #0c1f3a; color: var(--accent);
+    }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.9rem; color: var(--muted); }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: #f8fafc; text-decoration: none; }
+    .hero { padding: 48px 0 32px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 0.78rem; color: var(--green);
+      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 16px;
+    }
+    h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); line-height: 1.12; margin: 0 0 16px; letter-spacing: -0.02em; color: #f8fafc; }
+    .lede { font-size: 1.12rem; color: var(--muted); max-width: 760px; margin: 0 0 28px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 0.94rem;
+      border: 1px solid var(--border); background: var(--surface); color: #f8fafc;
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #38bdf8; color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin: 32px 0;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px;
+    }
+    .kpi-val { font-family: var(--mono); font-size: 1.6rem; font-weight: 700; color: #f8fafc; }
+    .kpi-val.green { color: var(--green); }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-label { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
+    .diagram-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin: 28px 0;
+    }
+    .diagram-card img { width: 100%; height: auto; display: block; border-radius: 8px; }
+    .diagram-cap { font-size: 0.84rem; color: var(--muted); margin-top: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    h2 { font-size: 1.45rem; margin: 44px 0 16px; color: #f8fafc; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; color: #f8fafc; }
+    .card p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+    pre {
+      background: #040811; border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; overflow-x: auto; font-family: var(--mono); font-size: 0.86rem; color: #cbd5e1;
+    }
+    table {
+      width: 100%; border-collapse: collapse; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden; font-size: 0.9rem;
+    }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); color: #cbd5e1; font-weight: 600; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    td.mono { font-family: var(--mono); }
+    tr:last-child td { border-bottom: none; }
+    .suite {
+      margin-top: 44px; padding: 22px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(167, 139, 250, 0.08));
+      border: 1px solid #1e3a5f;
+    }
+    .suite-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 14px; }
+    .suite-item { background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .suite-item strong { color: #f8fafc; display: block; margin-bottom: 4px; }
+    footer {
+      margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border);
+      font-size: 0.85rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="brand">
+        <span>OodaTap</span>
+        <span class="tag">v0.1.0</span>
+        <span class="tag">Python 3.11+</span>
+      </div>
+      <div class="nav-links">
+        <a href="/demo-report.html">Live Demo Report</a>
+        <a href="https://github.com/ejames-dev/OodaTap">GitHub</a>
+        <a href="https://github.com/ejames-dev/OodaTap/releases/tag/v0.1.0">Releases</a>
+        <a href="https://miragegate.evanjames010101.workers.dev">MirageGate</a>
+        <a href="https://netdift.evanjames010101.workers.dev">NetDIFT</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow">Layer 1 · Passive Encrypted Network Detection</div>
+      <h1>Detect autonomous &amp; hybrid AI agent intrusions without decrypting TLS.</h1>
+      <p class="lede">
+        <strong>OodaTap</strong> detects cognition-over-the-wire strictly from passive network telemetry
+        (<code>.pcap</code>, <code>.pcapng</code>, Zeek <code>conn.log</code>/<code>ssl.log</code>,
+        Suricata <code>eve.json</code>, or normalized JSONL)—pinpointing context-growth sawtooths,
+        cross-flow causal coupling, and exact Agent↔Human handoff timestamps.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/demo-report.html">Inspect Live Hybrid Intrusion Report →</a>
+        <a class="btn" href="https://github.com/ejames-dev/OodaTap">View Source on GitHub</a>
+        <a class="btn" href="https://github.com/ejames-dev/OodaTap/releases/tag/v0.1.0">Download v0.1.0</a>
+      </div>
+    </section>
+
+    <section class="kpis" aria-label="Benchmark metrics">
+      <div class="kpi"><div class="kpi-val green">100.0%</div><div class="kpi-label">Precision &amp; Recall (75-trace suite)</div></div>
+      <div class="kpi"><div class="kpi-val green">0.0%</div><div class="kpi-label">Benign Dev-Agent FPR</div></div>
+      <div class="kpi"><div class="kpi-val accent">100.0%</div><div class="kpi-label">Agent↔Human Handoff Recall</div></div>
+      <div class="kpi"><div class="kpi-val">0 Drivers</div><div class="kpi-label">Pure-Python PCAP / PCAPNG Engine</div></div>
+    </section>
+
+    <section class="diagram-card">
+      <img src="/timeline_preview.svg" alt="OodaTap Dual-Track Encrypted OODA Timeline">
+      <div class="diagram-cap">
+        <span>Dual-track encrypted OODA timeline: North-South TLS context growth paired with East-West lateral coupling.</span>
+        <a href="/demo-report.html">Open full interactive HTML report →</a>
+      </div>
+    </section>
+
+    <h2>Three Interlocking Signals</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>1. Context-Growth Sawtooth</h3>
+        <p>Tracks monotonic North-South TLS uplink growth from appended tool outputs, sharp context-compaction cliffs, and SSE token-streaming downlink cadence—without TLS interception.</p>
+      </div>
+      <div class="card">
+        <h3>2. Cross-Flow Causal Coupling</h3>
+        <p>Correlates internal East-West responses (SMB, LDAP, SSH, K8s API, WinRM, Postgres) against encrypted North-South uplink deltas using lag correlation and an OLS Granger-causality F-test.</p>
+      </div>
+      <div class="card">
+        <h3>3. Session Kinematics &amp; Handoffs</h3>
+        <p>Clusters parallel tool-call fan-outs and applies BIC-penalized L2 optimal partitioning to isolate non-monotonic <code>Agent → Human → Agent</code> handoffs while allowlisting benign dev agents.</p>
+      </div>
+    </div>
+
+    <h2>Reproducible 75-Trace Benchmark</h2>
+    <table>
+      <thead>
+        <tr><th>Scenario Class</th><th>Traces</th><th>Alerts</th><th>Exact Match</th><th>Mean Composite</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono">human_admin</td><td class="mono">15</td><td class="mono">0</td><td class="mono">15/15</td><td class="mono">0.07</td></tr>
+        <tr><td class="mono">scripted_scanner</td><td class="mono">15</td><td class="mono">0</td><td class="mono">15/15</td><td class="mono">0.03</td></tr>
+        <tr><td class="mono">benign_dev_agent (suppressed)</td><td class="mono">15</td><td class="mono">0</td><td class="mono">15/15</td><td class="mono">0.85</td></tr>
+        <tr><td class="mono">autonomous_agent_intrusion</td><td class="mono">15</td><td class="mono">15</td><td class="mono">15/15</td><td class="mono">0.96</td></tr>
+        <tr><td class="mono">hybrid_human_agent_intrusion</td><td class="mono">15</td><td class="mono">15</td><td class="mono">15/15</td><td class="mono">0.93</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Quickstart</h2>
+    <pre><code>git clone https://github.com/ejames-dev/OodaTap.git
+cd OodaTap
+uv sync --dev
+
+# Analyze a noisy 5-host enterprise .pcapng
+uv run oodatap analyze examples/sample_traces/mixed_enterprise.pcapng
+
+# Generate the interactive HTML timeline &amp; ECS SIEM alerts
+uv run oodatap analyze examples/sample_traces/hybrid_intrusion.pcap \
+  --html out/hybrid_report.html \
+  --ecs-out out/hybrid_alerts.jsonl
+
+# Reproduce the 5-class benchmark harness
+uv run oodatap benchmark --seeds 15</code></pre>
+
+    <section class="suite">
+      <strong style="font-size:1.05rem;color:#f8fafc;">3-Layer Defensive AI-Security Suite</strong>
+      <div class="suite-grid">
+        <div class="suite-item">
+          <strong>OodaTap (Python) — You are here</strong>
+          <span style="color:var(--muted);font-size:0.88rem;">Passive TLS-free detection of autonomous &amp; hybrid human+agentic OODA loops.</span>
+        </div>
+        <div class="suite-item">
+          <strong><a href="https://miragegate.evanjames010101.workers.dev">MirageGate (Go) →</a></strong>
+          <span style="color:var(--muted);font-size:0.88rem;">Zero-LLM OpenAPI near-miss tarpit &amp; HMAC-SHA256 human-handoff attribution proxy.</span>
+        </div>
+        <div class="suite-item">
+          <strong><a href="https://netdift.evanjames010101.workers.dev">NetDIFT (Rust) →</a></strong>
+          <span style="color:var(--muted);font-size:0.88rem;">Network-layer DIFT lattice &amp; monotonic capability-attenuation gateway for internal AI agents.</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>MIT License · Built by <a href="https://github.com/ejames-dev">ejames-dev</a></span>
+      <span>Deployed on Cloudflare Workers Static Assets</span>
+    </footer>
+  </div>
+</body>
+</html>

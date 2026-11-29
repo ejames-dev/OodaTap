@@ -23,3 +23,7 @@ Thumbs.db
 .env.*
 out/
 reports/
+
+# Cloudflare Workers site
+site/node_modules/
+site/.cloudflare/
