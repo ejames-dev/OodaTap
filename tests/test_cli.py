@@ -65,3 +65,39 @@ def test_cli_benchmark() -> None:
     res = runner.invoke(app, ["benchmark", "--seeds", "2"])
     assert res.exit_code == 0
     assert "OodaTap Benchmark Summary" in res.stdout
+
+
+def test_performance_cli_exports_samples(tmp_path: Path) -> None:
+    output = tmp_path / "reports" / "performance.json"
+    result = runner.invoke(
+        app,
+        [
+            "performance",
+            "--groups",
+            "1",
+            "--groups",
+            "2",
+            "--seed",
+            "500",
+            "--repeats",
+            "1",
+            "--out",
+            str(output),
+        ],
+    )
+    assert result.exit_code == 0, (result.output, result.exception)
+    data = json.loads(output.read_text(encoding="utf-8"))
+    assert data["seed"] == 500
+    rows = data["measurements"]
+    assert [r["hosts"] for r in rows] == [5, 10]
+    assert rows[1]["events"] > rows[0]["events"] > 0
+    for row in rows:
+        assert row["capture_bytes"] > 0
+        assert row["peak_python_bytes"] > 0
+        assert row["samples_seconds"] == [row["median_seconds"]]
+        assert row["events_per_second"] == row["events"] / row["median_seconds"]
+
+
+def test_performance_cli_rejects_invalid_sizes() -> None:
+    for option, value in [("--groups", "0"), ("--groups", "21"), ("--repeats", "0")]:
+        assert runner.invoke(app, ["performance", option, value]).exit_code == 2

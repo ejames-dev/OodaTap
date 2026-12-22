@@ -12,6 +12,7 @@ from rich.table import Table
 from oodatap import __version__
 from oodatap.benchmark.evaluate import run_benchmark
 from oodatap.benchmark.generator import generate_corpus
+from oodatap.benchmark.performance import run_performance
 from oodatap.detectors.engine import OodaTapEngine
 from oodatap.ingest.base import load_events
 from oodatap.ingest.jsonl import write_jsonl
@@ -173,6 +174,39 @@ def benchmark(
             f"{stats['mean_kinematics']:.2f}",
         )
     console.print(table)
+
+
+@app.command()
+def performance(
+    groups: list[int] | None = typer.Option(
+        None,
+        "--groups",
+        min=1,
+        max=20,
+        help="Five-host groups per workload. Repeat for multiple sizes. Default: 1, 3, 5.",
+    ),
+    repeats: int = typer.Option(3, "--repeats", min=1, help="Timed passes per workload."),
+    seed: int = typer.Option(500, "--seed", min=0),
+    output: Path | None = typer.Option(None, "--out", "-o", help="Save raw samples as JSON."),
+) -> None:
+    """Measure PCAPNG ingestion and analysis, excluding generation and report rendering."""
+    report = run_performance(tuple(groups or (1, 3, 5)), repeats, seed)
+    table = Table(title=f"PCAPNG performance (seed {seed}, {repeats} timed passes)")
+    for name in ("Hosts", "Events", "File MiB", "Median ms", "Events/s", "Python peak MiB"):
+        table.add_column(name, justify="right")
+    for row in report.measurements:
+        table.add_row(
+            str(row.hosts),
+            str(row.events),
+            f"{row.capture_bytes / 2**20:.2f}",
+            f"{row.median_seconds * 1000:.1f}",
+            f"{row.events_per_second:,.0f}",
+            f"{row.peak_python_bytes / 2**20:.2f}",
+        )
+    console.print(table)
+    if output is not None:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
 
 
 @app.command("generate-corpus")

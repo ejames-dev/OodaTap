@@ -10,7 +10,7 @@ An agent can take an action, observe the result, send context to a model, and ac
 
 **Current release: [v0.1.0](CHANGELOG.md) · Offline research MVP.** Analyze saved captures or logs, inspect a host's timeline, and export alerts for review. Continuous monitoring is planned. Detection performance on independent real-world traffic has not yet been established.
 
-[Quickstart](#quickstart) · [Architecture](docs/architecture.md) · [Interpreting results](#interpreting-results) · [Synthetic benchmark](#synthetic-benchmark) · [Roadmap](#roadmap)
+[Quickstart](#quickstart) · [Architecture](docs/architecture.md) · [Interpreting results](#interpreting-results) · [Synthetic benchmark](#synthetic-benchmark) · [Performance](#performance-benchmark) · [Roadmap](#roadmap)
 
 ![OodaTap Dual-Track Encrypted OODA Timeline](docs/timeline_preview.svg)
 
@@ -92,6 +92,7 @@ uv run oodatap benchmark --seeds 15
 | `oodatap analyze <file>` | Auto-detect `.pcap`, `.pcapng`, Zeek, Suricata EVE, or JSONL; score hosts; emit optional `--html` timeline & `--ecs-out` SIEM alerts (`--fail-on-alert` exits `2` on alerts). |
 | `oodatap ingest <file> -o <out.jsonl>` | Normalize raw network telemetry into OodaTap's canonical burst/action JSONL contract. |
 | `oodatap benchmark -n 15` | Evaluate Precision, Recall, F1, Benign Dev-Agent FPR, and Handoff Recall across 5 labeled traffic classes. |
+| `oodatap performance --out out/performance.json` | Measure PCAPNG ingestion and analysis time, throughput, and peak Python allocations. |
 | `oodatap generate-corpus -o corpus/` | Generate labeled JSONL + Wireshark-openable binary `.pcap` traces on disk. |
 
 ---
@@ -111,6 +112,28 @@ Run `uv run oodatap benchmark --seeds 15` to reproduce this 75-trace regression 
 > **Summary:** Precision **100.0%** · Recall **100.0%** · F1 **100.0%** · Benign Dev-Agent FPR **0.0%** · Trace-level handoff recall **100.0%**
 
 Handoff recall counts a trace as a hit if at least one handoff was detected where one was expected. It does not measure whether every transition was found, whether its direction was correct, or how close the timestamp was to the labeled event.
+
+---
+
+## Performance benchmark
+
+```bash
+uv run oodatap performance --out out/performance.json
+```
+
+The default run builds temporary PCAPNG captures with 1, 3, and 5 groups of five synthetic hosts. Each group uses a distinct set of source IPs and a seed starting at 500. To change the sizes or sample count, use `--groups 2 --groups 4 --repeats 5 --seed 500`.
+
+**Example baseline** on Linux x86-64, Intel Core i5-13400F, Python 3.13.13, using the default settings:
+
+| Hosts | Normalized events | Capture MiB | Median ms | Events/s | Peak Python MiB |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | 229 | 3.15 | 25.4 | 9,024 | 4.06 |
+| 15 | 658 | 8.80 | 81.1 | 8,118 | 11.37 |
+| 25 | 1,090 | 14.44 | 136.2 | 8,003 | 18.67 |
+
+Each workload gets one warm-up, three timed passes, and a separate memory pass. Timing covers file detection, reading, parsing, normalization, and host analysis through construction of the in-memory report. It excludes capture generation, process startup, and HTML/ECS rendering. Throughput is normalized events divided by median elapsed seconds, not packets per second.
+
+Peak memory is the allocation peak reported by Python's `tracemalloc`, **not total process RSS**. The JSON export includes raw timings and runtime details. Compare runs on the same machine with the same seed, policy, and workload sizes. These workloads increase host count, not session length; they do not establish sustained live traffic capacity.
 
 ---
 
@@ -138,7 +161,7 @@ The versions below are proposed milestones, not release commitments. The project
 
 - [x] Mark evidence as observed, derived, estimated, or unavailable in analysis reports.
 - [x] Add end-to-end capture-to-report fixtures and extend CI to Windows and macOS.
-- [ ] Measure processing time and peak memory on reproducible workloads.
+- [x] Measure processing time and peak memory on reproducible workloads.
 - [ ] Score individual handoffs against labeled times and directions, including missed and extra transitions.
 
 ### v0.2.0 — Independent validation

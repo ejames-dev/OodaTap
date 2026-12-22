@@ -28,3 +28,22 @@ def test_generate_corpus_writes_manifest_jsonl_and_pcaps(tmp_path: Path) -> None
     for entry in manifest:
         assert (tmp_path / "corpus" / entry["jsonl"]).exists()
         assert (tmp_path / "corpus" / entry["pcap"]).exists()
+
+
+def test_performance_releases_tracer_on_error(monkeypatch) -> None:
+    import tracemalloc
+
+    import pytest
+
+    from oodatap.benchmark import performance
+
+    def fail_during_trace(*args, **kwargs):
+        if tracemalloc.is_tracing():
+            raise RuntimeError("test failure during measured pass")
+        return "pcapng", []
+
+    monkeypatch.setattr(performance, "_write_workload", lambda *args: None)
+    monkeypatch.setattr(performance, "load_events", fail_during_trace)
+    with pytest.raises(RuntimeError, match="test failure"):
+        performance.run_performance(groups=(1,), repeats=1)
+    assert not tracemalloc.is_tracing()
