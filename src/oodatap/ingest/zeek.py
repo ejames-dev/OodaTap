@@ -87,12 +87,13 @@ def read_zeek_logs(
             continue
 
         ts = _to_float(rec.get("ts"))
-        duration = max(0.0, _to_float(rec.get("duration")))
+        raw_duration = _to_float(rec.get("duration"), default=-1.0)
+        duration = max(0.0, raw_duration)
         src_port = _to_int(rec.get("id.orig_p"))
         dst_port = _to_int(rec.get("id.resp_p"))
         orig_bytes = _to_int(rec.get("orig_bytes") or rec.get("orig_ip_bytes"))
         resp_bytes = _to_int(rec.get("resp_bytes") or rec.get("resp_ip_bytes"))
-        resp_pkts = max(1, _to_int(rec.get("resp_pkts"), default=1))
+        resp_pkts = _to_int(rec.get("resp_pkts"))
         service = str(rec.get("service") or rec.get("proto") or "tcp").lower()
         uid = str(rec.get("uid") or f"{src_ip}:{src_port}->{dst_ip}:{dst_port}")
         sni = rec.get("server_name") or sni_by_uid.get(uid)
@@ -101,12 +102,15 @@ def read_zeek_logs(
             service == "ssl" or dst_port == 443 or cfg.is_known_llm_endpoint(sni, dst_ip, dst_port)
         ) and (not cfg.is_internal_ip(dst_ip) or cfg.is_known_llm_endpoint(sni, dst_ip, dst_port))
 
+        timing_quality = "estimated" if ts and raw_duration >= 0 else "unavailable"
         if is_tls_llm:
             # Approximate uplink/TTFT/downlink boundaries from Zeek flow summary.
             up_end = ts + min(0.08, duration * 0.1)
             ttft = min(max(0.2, duration * 0.35), max(0.0, duration - 0.05))
             down_start = min(ts + duration, up_end + ttft)
             burst = TlsBurstEvent(
+                timing_quality=timing_quality,
+                record_count_quality="estimated" if resp_pkts > 0 else "unavailable",
                 timestamp=ts,
                 src_ip=src_ip,
                 dst_ip=dst_ip,
@@ -119,11 +123,12 @@ def read_zeek_logs(
                 uplink_end_ts=up_end,
                 downlink_start_ts=down_start,
                 downlink_end_ts=ts + duration,
-                downlink_record_count=resp_pkts,
+                downlink_record_count=max(1, resp_pkts),
             )
             events.append(cfg.classify_tls_burst(burst))
         else:
             action = ActionEvent(
+                timing_quality=timing_quality,
                 timestamp=ts,
                 end_ts=ts + duration,
                 src_ip=src_ip,

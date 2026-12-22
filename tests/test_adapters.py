@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from oodatap.detectors.engine import OodaTapEngine
 from oodatap.ingest.base import detect_format, load_events
 from oodatap.ingest.jsonl import read_jsonl, write_jsonl
 from oodatap.policy import PolicyConfig
@@ -70,6 +71,8 @@ def test_zeek_tsv_with_sibling_ssl_log(tmp_path: Path) -> None:
     assert fmt == "zeek"
     assert len(events) == 2
     assert isinstance(events[0], TlsBurstEvent)
+    assert events[0].record_count_quality == "estimated"
+    assert all(e.timing_quality == "estimated" for e in events)
     assert events[0].sni == "api.openai.com"
     assert events[0].is_llm_endpoint is True
     assert isinstance(events[1], ActionEvent)
@@ -132,7 +135,39 @@ def test_suricata_eve_json_adapter(tmp_path: Path) -> None:
     assert fmt == "suricata"
     assert len(events) == 2
     assert isinstance(events[0], TlsBurstEvent)
+    assert events[0].record_count_quality == "estimated"
+    assert all(e.timing_quality == "estimated" for e in events)
     assert events[0].sni == "api.anthropic.com"
     assert isinstance(events[1], ActionEvent)
     assert events[1].dst_port == 6443
     assert events[1].is_sensitive_lateral is True
+
+
+def test_missing_flow_fields_do_not_turn_defaults_into_observations(tmp_path: Path) -> None:
+    path = tmp_path / "conn.log"
+    row = {"ts": 100, "id.orig_h": "10.0.0.1", "id.resp_h": "8.8.8.8", "id.resp_p": 443}
+    path.write_text(json.dumps(row), encoding="utf-8")
+    _, events = load_events(path)
+    assert isinstance(events[0], TlsBurstEvent)
+    assert events[0].downlink_record_count == 1
+    assert events[0].record_count_quality == events[0].timing_quality == "unavailable"
+
+
+def test_mixed_and_legacy_jsonl_quality(tmp_path: Path) -> None:
+    path = tmp_path / "events.jsonl"
+    row = {
+        "kind": "action",
+        "timestamp": 100,
+        "end_ts": 101,
+        "src_ip": "10.0.0.1",
+        "dst_ip": "10.0.0.2",
+    }
+    rows = [dict(row, timing_quality=q) for q in ("estimated", "derived")]
+    for records, expected in [(rows, "estimated"), ([*rows, row], "unavailable")]:
+        path.write_text("\n".join(map(json.dumps, records)), encoding="utf-8")
+        host = OodaTapEngine().analyze_events(read_jsonl(path)).host_verdicts[0]
+        assert host.model_dump()["evidence_quality"] == {
+            "burst_timing": "unavailable",
+            "record_count": "unavailable",
+            "action_timing": expected,
+        }

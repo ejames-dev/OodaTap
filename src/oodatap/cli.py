@@ -94,6 +94,8 @@ def analyze(
     console.print(table)
     for hv in report.host_verdicts:
         console.print(f"  [dim]•[/dim] {hv.summary}")
+        quality = ", ".join(f"{k.replace('_', ' ')}: {v}" for k, v in hv.evidence_quality.items())
+        console.print(f"    Evidence quality — {quality}")
 
     if html_out is not None:
         written_html = write_html_report(report, html_out)

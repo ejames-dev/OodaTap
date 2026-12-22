@@ -57,6 +57,8 @@ Treat a verdict as a lead for investigation. A high composite score indicates a 
 
 ---
 
+Reports label burst timing, downlink record counts, and action timing per host as **observed**, **derived**, **estimated**, or **unavailable**. These labels describe the source of the evidence, not confidence in a verdict. See [evidence quality](docs/architecture.md#evidence-quality) for examples and replay behavior.
+
 ## Quickstart
 
 Requires **Python 3.11+** and [`uv`](https://docs.astral.sh/uv/).
@@ -134,7 +136,7 @@ The versions below are proposed milestones, not release commitments. The project
 
 ### v0.1.1 — Research hardening
 
-- [ ] Mark evidence as observed, derived, estimated, or unavailable in analysis reports.
+- [x] Mark evidence as observed, derived, estimated, or unavailable in analysis reports.
 - [ ] Add end-to-end capture-to-report fixtures and extend CI to Windows and macOS.
 - [ ] Measure processing time and peak memory on reproducible workloads.
 - [ ] Score individual handoffs against labeled times and directions, including missed and extra transitions.

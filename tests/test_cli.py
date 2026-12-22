@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -45,6 +46,19 @@ def test_cli_analyze_and_ingest_on_pcap(tmp_path: Path) -> None:
     assert res_analyze.exit_code == 2
     assert html_out.exists()
     assert ecs_out.exists()
+    assert "Evidence quality" in res_analyze.stdout
+    assert "burst timing: derived" in html_out.read_text(encoding="utf-8")
+    alert = json.loads(ecs_out.read_text(encoding="utf-8").splitlines()[0])["oodatap"]
+    assert alert["evidence_quality"] == {
+        "burst_timing": "derived",
+        "record_count": "observed",
+        "action_timing": "derived",
+    }
+    replay = runner.invoke(app, ["analyze", str(norm_out), "--ecs-out", str(ecs_out)])
+    assert replay.exit_code == 0
+    replay_alert = json.loads(ecs_out.read_text(encoding="utf-8").splitlines()[0])["oodatap"]
+    for key in ("evidence_quality", "scores", "verdict"):
+        assert replay_alert[key] == alert[key]
 
 
 def test_cli_benchmark() -> None:

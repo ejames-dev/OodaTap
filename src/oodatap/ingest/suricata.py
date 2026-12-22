@@ -60,11 +60,12 @@ def read_suricata_eve(
         src_port = int(rec.get("src_port") or 0)
         dst_port = int(rec.get("dest_port") or 0)
         start_ts = _parse_iso_ts(flow.get("start") or rec.get("timestamp"))
-        end_ts = max(start_ts, _parse_iso_ts(flow.get("end") or rec.get("timestamp")))
+        raw_end = _parse_iso_ts(flow.get("end") or rec.get("timestamp"))
+        end_ts = max(start_ts, raw_end)
         duration = max(0.0, end_ts - start_ts)
         bytes_toserver = int(flow.get("bytes_toserver") or 0)
         bytes_toclient = int(flow.get("bytes_toclient") or 0)
-        pkts_toclient = max(1, int(flow.get("pkts_toclient") or 1))
+        pkts_toclient = int(flow.get("pkts_toclient") or 0)
         app_proto = str(rec.get("app_proto") or rec.get("proto") or "tcp").lower()
         flow_id = rec.get("flow_id")
         sni = sni_by_flow.get(flow_id)
@@ -75,11 +76,18 @@ def read_suricata_eve(
             or cfg.is_known_llm_endpoint(sni, dst_ip, dst_port)
         ) and (not cfg.is_internal_ip(dst_ip) or cfg.is_known_llm_endpoint(sni, dst_ip, dst_port))
 
+        timing_quality = (
+            "estimated"
+            if flow.get("start") and flow.get("end") and start_ts and raw_end >= start_ts
+            else "unavailable"
+        )
         if is_tls_llm:
             up_end = start_ts + min(0.08, duration * 0.1)
             ttft = min(max(0.2, duration * 0.35), max(0.0, duration - 0.05))
             down_start = min(end_ts, up_end + ttft)
             burst = TlsBurstEvent(
+                timing_quality=timing_quality,
+                record_count_quality="estimated" if pkts_toclient > 0 else "unavailable",
                 timestamp=start_ts,
                 src_ip=src_ip,
                 dst_ip=dst_ip,
@@ -92,11 +100,12 @@ def read_suricata_eve(
                 uplink_end_ts=up_end,
                 downlink_start_ts=down_start,
                 downlink_end_ts=end_ts,
-                downlink_record_count=pkts_toclient,
+                downlink_record_count=max(1, pkts_toclient),
             )
             events.append(cfg.classify_tls_burst(burst))
         else:
             action = ActionEvent(
+                timing_quality=timing_quality,
                 timestamp=start_ts,
                 end_ts=end_ts,
                 src_ip=src_ip,

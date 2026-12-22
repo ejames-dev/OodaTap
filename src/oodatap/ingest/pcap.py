@@ -413,15 +413,21 @@ def _extract_tls_bursts(
         down_end = down_start
         down_bytes = 0
         down_records = 0
+        used_packet_proxy = False
         while idx < n and not pkts[idx].from_client:
             down_end = pkts[idx].ts
             down_bytes += pkts[idx].tls_app_bytes or pkts[idx].payload_len
+            used_packet_proxy |= pkts[idx].tls_app_records == 0
             down_records += max(1, pkts[idx].tls_app_records)
             idx += 1
 
         if up_bytes > 0 and down_bytes > 0:
             burst = TlsBurstEvent(
                 timestamp=up_start,
+                timing_quality="derived"
+                if all((up_start, up_end, down_start, down_end))
+                else "unavailable",
+                record_count_quality="estimated" if used_packet_proxy else "observed",
                 src_ip=flow.client_ip,
                 dst_ip=flow.server_ip,
                 src_port=flow.client_port,
@@ -462,6 +468,7 @@ def _extract_action_events(
         proto_fallback = "udp" if flow.proto == 17 else "tcp"
         ev = ActionEvent(
             timestamp=cur_start,
+            timing_quality="derived" if cur_start and cur_end else "unavailable",
             end_ts=max(cur_start, cur_end),
             src_ip=flow.client_ip,
             dst_ip=flow.server_ip,

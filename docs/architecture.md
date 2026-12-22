@@ -64,6 +64,19 @@ Both event types use epoch seconds and describe transfers from the initiating ho
 
 A new producer can emit normalized JSONL without changing the detectors. Preserve client direction and use a common clock for both event types: the coupler compares timestamps across flows.
 
+### Evidence quality
+
+The CLI, HTML timeline, and ECS `oodatap.evidence_quality` object summarize `burst_timing`, `record_count`, and `action_timing` for each host. Each field reports the least direct source across its contributing events, in this order:
+
+| Label | Example |
+| --- | --- |
+| `observed` | Downlink TLS record headers counted directly in captured segments. This does not imply complete stream reassembly. |
+| `derived` | Burst or action boundaries reconstructed by grouping timestamped packets. |
+| `estimated` | Timing inferred from a flow summary, or a packet count used in place of a record count. |
+| `unavailable` | No matching events, missing measurement inputs, or unknown provenance. A numeric fallback used by the engine is not a measurement. |
+
+Normalized JSONL preserves `timing_quality` on both event types and `record_count_quality` on TLS bursts. The reader accepts older events without these fields and defaults missing labels to `unavailable`. The labels describe provenance supplied by the producer, not the accuracy of the data. They do not change scoring or alert thresholds.
+
 ## From events to verdicts
 
 [OodaTapEngine.analyze_events](../src/oodatap/detectors/engine.py) partitions both event types by `src_ip`. `analyze_host` applies [policy classification](../src/oodatap/policy.py) to each group before calling the detectors.
@@ -81,7 +94,7 @@ The engine combines weighted scores and can give more weight to strong timing ev
 ## Reports and runtime boundaries
 
 - `AnalysisReport` contains source metadata and all host verdicts, ordered by descending composite score. The terminal and [HTML timeline](../src/oodatap/report/html.py) use this report.
-- [ECS export](../src/oodatap/report/ecs.py) defaults to `report.alerting_hosts`: autonomous and hybrid intrusion verdicts only. `--include-benign-ecs` exports every verdict. `--fail-on-alert` uses the intrusion list regardless of export settings and exits with code 2 after writing requested outputs.
+- [ECS export](../src/oodatap/report/ecs.py) defaults to `report.alerting_hosts`: autonomous and hybrid intrusion verdicts plus suspicious loops. `--include-benign-ecs` exports every verdict. `--fail-on-alert` uses the same alerting list regardless of export settings and exits with code 2 after writing requested outputs.
 - Source IP is a grouping key, not an identity. Shared addresses and concurrent processes can combine unrelated activity. A composite score is not a calibrated probability.
 - Analysis retains events in memory. There are no sliding windows or persistent state between runs. Splitting a capture into files can change which events the detectors see together.
 - Normalized events and reports can contain internal addresses, hostnames, timestamps, and file paths. Review artifacts before sharing them.

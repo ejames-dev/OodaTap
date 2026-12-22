@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from enum import StrEnum
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 
 class DirectionClass(StrEnum):
@@ -37,10 +38,27 @@ class VerdictLevel(StrEnum):
     BENIGN = "benign"
 
 
+class EvidenceQuality(StrEnum):
+    """Provenance, ordered from direct observation to unknown or missing data."""
+
+    OBSERVED = "observed"
+    DERIVED = "derived"
+    ESTIMATED = "estimated"
+    UNAVAILABLE = "unavailable"
+
+    @classmethod
+    def summarize(cls, values: Iterable[EvidenceQuality]) -> EvidenceQuality:
+        """Use the least direct source so a mixed group never hides estimates."""
+        present = set(values)
+        return next((q for q in reversed(cls) if q in present), cls.UNAVAILABLE)
+
+
 class TlsBurstEvent(BaseModel):
     """A single encrypted North-South request/response turn (e.g. HTTPS/TLS LLM API turn)."""
 
     kind: Literal["tls_burst"] = "tls_burst"
+    timing_quality: EvidenceQuality = EvidenceQuality.UNAVAILABLE
+    record_count_quality: EvidenceQuality = EvidenceQuality.UNAVAILABLE
     timestamp: float = Field(description="Epoch seconds when client uplink burst begins.")
     src_ip: str
     dst_ip: str
@@ -78,6 +96,7 @@ class ActionEvent(BaseModel):
     """An East-West internal network action, lateral probe, or remote session command."""
 
     kind: Literal["action"] = "action"
+    timing_quality: EvidenceQuality = EvidenceQuality.UNAVAILABLE
     timestamp: float = Field(description="Epoch seconds when action/request begins.")
     end_ts: float = Field(description="Epoch seconds when response completes.")
     src_ip: str
@@ -182,6 +201,18 @@ class HostVerdict(BaseModel):
     summary: str
     tls_bursts: list[TlsBurstEvent] = Field(default_factory=list)
     actions: list[ActionEvent] = Field(default_factory=list)
+
+    @computed_field
+    @property
+    def evidence_quality(self) -> dict[str, EvidenceQuality]:
+        """Summarize input provenance independently of detection scores."""
+        return {
+            "burst_timing": EvidenceQuality.summarize(b.timing_quality for b in self.tls_bursts),
+            "record_count": EvidenceQuality.summarize(
+                b.record_count_quality for b in self.tls_bursts
+            ),
+            "action_timing": EvidenceQuality.summarize(a.timing_quality for a in self.actions),
+        }
 
 
 class AnalysisReport(BaseModel):

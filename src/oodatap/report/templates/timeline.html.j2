@@ -107,6 +107,11 @@
       <span class="badge {{ item.badge_class }}">{{ hv.verdict.value | replace('_', ' ') }}</span>
     </div>
     <p class="summary">{{ hv.summary }}</p>
+    <p class="meta">Evidence quality &mdash;
+      {% for key, quality in hv.evidence_quality.items() %}
+        {{ key | replace('_', ' ') }}: {{ quality }}{% if not loop.last %}, {% endif %}
+      {% endfor %}
+    </p>
 
     <div class="kpis">
       <div class="kpi"><div class="kpi-label">Composite Score</div><div class="kpi-val">{{ "%.2f" | format(hv.scores.composite) }}</div></div>

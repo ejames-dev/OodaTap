@@ -66,6 +66,7 @@ def host_verdict_to_ecs(hv: HostVerdict, source_path: str) -> dict[str, Any]:
                 "coupler": hv.scores.coupler.score,
                 "kinematics": hv.scores.kinematics.score,
             },
+            "evidence_quality": hv.evidence_quality,
             "evidence": {
                 "kendall_tau": hv.scores.sawtooth.kendall_tau,
                 "compaction_cliffs": len(hv.scores.sawtooth.compaction_cliffs),
