@@ -10,7 +10,7 @@ An agent can take an action, observe the result, send context to a model, and ac
 
 **Current release: [v0.1.0](CHANGELOG.md) · Offline research MVP.** Analyze saved captures or logs, inspect a host's timeline, and export alerts for review. Continuous monitoring is planned. Detection performance on independent real-world traffic has not yet been established.
 
-[Quickstart](#quickstart) · [Interpreting results](#interpreting-results) · [Synthetic benchmark](#synthetic-benchmark) · [Roadmap](#roadmap)
+[Quickstart](#quickstart) · [Architecture](docs/architecture.md) · [Interpreting results](#interpreting-results) · [Synthetic benchmark](#synthetic-benchmark) · [Roadmap](#roadmap)
 
 ![OodaTap Dual-Track Encrypted OODA Timeline](docs/timeline_preview.svg)
 
@@ -19,9 +19,9 @@ An agent can take an action, observe the result, send context to a model, and ac
 ## How It Works
 
 ```text
-[ .pcap / .pcapng ] / [ Zeek conn.log + ssl.log ] / [ Suricata eve.json ] / [ Future eBPF ]
+[ .pcap / .pcapng ] / [ Zeek conn.log + ssl.log ] / [ Suricata eve.json ] / [ JSONL ]
                                      │
-                                     ▼  (Normalized Burst & Action JSONL)
+                                     ▼  (Normalized burst and action events)
                         ┌─────────────────────────┐
                         │  1. Sawtooth Detector   │  Monotonic uplink growth + compaction
                         │     (North-South TLS)   │  cliffs + SSE streaming cadence
