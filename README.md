@@ -8,7 +8,7 @@
 
 An agent can take an action, observe the result, send context to a model, and act again. This observe–orient–decide–act (OODA) loop can leave a pattern in the timing and size of network transfers, even when their contents are encrypted. OodaTap helps analysts investigate those patterns across internal activity and outbound traffic.
 
-**Current release: [v0.1.0](CHANGELOG.md) · Offline research MVP.** Analyze saved captures or logs, inspect a host's timeline, and export alerts for review. Continuous monitoring is planned. Detection performance on independent real-world traffic has not yet been established.
+**Current release: [v0.1.1](CHANGELOG.md) · Offline research MVP.** Analyze saved captures or logs, inspect a host's timeline, and export alerts for review. Continuous monitoring is planned. Detection performance on independent real-world traffic has not yet been established.
 
 [Quickstart](#quickstart) · [Architecture](docs/architecture.md) · [Interpreting results](#interpreting-results) · [Synthetic benchmark](#synthetic-benchmark) · [Performance](#performance-benchmark) · [Roadmap](#roadmap)
 

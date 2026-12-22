@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Roadmap](../README.md#roadmap) · [Event and report models](../src/oodatap/schemas.py)
 
-OodaTap v0.1.0 is an offline Python CLI. One `analyze` invocation reads a saved telemetry file, groups activity by source IP, and produces one verdict per source IP for the entire input. It does not need a running collector, database, or TLS decryption keys.
+OodaTap v0.1.1 is an offline Python CLI. One `analyze` invocation reads a saved telemetry file, groups activity by source IP, and produces one verdict per source IP for the entire input. It does not need a running collector, database, or TLS decryption keys.
 
 ```mermaid
 flowchart TD

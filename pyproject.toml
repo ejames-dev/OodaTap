@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "oodatap"
-version = "0.1.0"
+version = "0.1.1"
 description = "Passive network detection for autonomous and hybrid human+agentic OODA loops without decrypting TLS."
 readme = "README.md"
 license = { text = "MIT" }
