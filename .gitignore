@@ -27,3 +27,6 @@ reports/
 # Cloudflare Workers site
 site/node_modules/
 site/.cloudflare/
+
+# Private validation manifests and telemetry
+/validation-data/

@@ -9,11 +9,13 @@ import typer
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
+from yaml import YAMLError
 
 from oodatap import __version__
 from oodatap.benchmark.evaluate import run_benchmark
 from oodatap.benchmark.generator import generate_corpus
 from oodatap.benchmark.performance import run_performance
+from oodatap.benchmark.validation import CorpusError, run_validation
 from oodatap.detectors.engine import OodaTapEngine
 from oodatap.ingest.base import load_events
 from oodatap.ingest.jsonl import write_jsonl
@@ -210,6 +212,39 @@ def benchmark(
             f"{stats['mean_kinematics']:.2f}",
         )
     console.print(table)
+
+
+@app.command()
+def validate(
+    manifest: Path = typer.Argument(..., help="Local versioned validation manifest."),
+    held_out: bool = typer.Option(False, "--held-out", help="Evaluate only the held-out split."),
+    policy: Path | None = typer.Option(None, "--policy", "-p"),
+    output: Path | None = typer.Option(None, "--out", "-o", help="New aggregate JSON file."),
+) -> None:
+    """Evaluate labeled telemetry files; print aggregate results without host identifiers."""
+    try:
+        if policy is not None and not policy.is_file():
+            raise CorpusError("Missing policy file")
+        result = run_validation(
+            manifest, split="held-out" if held_out else "development", policy=load_policy(policy)
+        )
+    except CorpusError as exc:
+        raise typer.BadParameter(str(exc)) from None
+    except (OSError, ValueError, YAMLError):
+        # Pydantic validation errors and parser exceptions can contain private records.
+        raise typer.BadParameter(
+            "Check manifest fields, split, policy, source files and exact host coverage. "
+            "Private input details omitted."
+        ) from None
+    payload = result.model_dump_json(indent=2)
+    if output is not None:
+        try:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            with output.open("x", encoding="utf-8") as stream:
+                stream.write(payload + "\n")
+        except OSError:
+            raise typer.BadParameter("Choose a new, writable output file.") from None
+    typer.echo(payload)
 
 
 @app.command()

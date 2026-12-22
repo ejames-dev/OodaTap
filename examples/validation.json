@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "origin": "synthetic",
+  "sessions": [
+    {
+      "group": "mixed-demo",
+      "split": "development",
+      "sources": {"pcapng": "sample_traces/mixed_enterprise.pcapng"},
+      "hosts": {
+        "10.0.10.11": {"expected_alert": false},
+        "10.0.10.22": {"expected_alert": false},
+        "10.0.10.33": {"expected_alert": false},
+        "10.0.20.44": {"expected_alert": true},
+        "10.0.20.55": {"expected_alert": true}
+      }
+    }
+  ]
+}
