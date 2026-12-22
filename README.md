@@ -137,7 +137,7 @@ The versions below are proposed milestones, not release commitments. The project
 ### v0.1.1 — Research hardening
 
 - [x] Mark evidence as observed, derived, estimated, or unavailable in analysis reports.
-- [ ] Add end-to-end capture-to-report fixtures and extend CI to Windows and macOS.
+- [x] Add end-to-end capture-to-report fixtures and extend CI to Windows and macOS.
 - [ ] Measure processing time and peak memory on reproducible workloads.
 - [ ] Score individual handoffs against labeled times and directions, including missed and extra transitions.
 
