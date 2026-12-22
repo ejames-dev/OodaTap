@@ -4,16 +4,13 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-3776ab.svg)](https://github.com/ejames-dev/OodaTap/blob/main/pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
 
-> **Passive network detection for autonomous and hybrid human+agentic OODA loops — without decrypting TLS.**
+**OodaTap analyzes passive network telemetry for patterns consistent with autonomous AI agents and human–agent collaboration, without decrypting TLS.**
 
-Modern threat actors increasingly operate **side-by-side with agentic systems**: an autonomous reasoning loop performs rapid enumeration, lateral discovery, and hypothesis testing, then hands off high-value findings to a human operator (or resumes post-exploitation sweeps).
+An agent can take an action, observe the result, send context to a model, and act again. This observe–orient–decide–act (OODA) loop can leave a pattern in the timing and size of network transfers, even when their contents are encrypted. OodaTap helps analysts investigate those patterns across internal activity and outbound traffic.
 
-Traditional network detection misses this hybrid threat:
-- **Signature / payload IDS** misses living-off-the-land commands and encrypted TLS traffic.
-- **Classic C2 beacon detectors** look for periodic jitter, whereas an LLM-backed agent is **event-driven by tool outputs and inference latency**.
-- **Prompt firewalls** only inspect *your own* AI apps — not a rogue offensive agent running on a compromised host and "living off trusted AI APIs" (`api.anthropic.com`, `api.openai.com`, Bedrock, OpenRouter, or self-hosted vLLM/Ollama).
+**Current release: [v0.1.0](CHANGELOG.md) · Offline research MVP.** Analyze saved captures or logs, inspect a host's timeline, and export alerts for review. Continuous monitoring is planned. Detection performance on independent real-world traffic has not yet been established.
 
-**OodaTap** detects **cognition-over-the-wire** strictly from passive network telemetry (`.pcap`, `.pcapng`, Zeek `conn.log`/`ssl.log`, Suricata `eve.json`, or normalized JSONL).
+[Quickstart](#quickstart) · [Interpreting results](#interpreting-results) · [Synthetic benchmark](#synthetic-benchmark) · [Roadmap](#roadmap)
 
 ![OodaTap Dual-Track Encrypted OODA Timeline](docs/timeline_preview.svg)
 
@@ -40,13 +37,23 @@ Traditional network detection misses this hybrid threat:
           [ Policy & Dev-Agent Allowlist ] ──▶ [ Rich CLI | ECS JSONL | Offline HTML Timeline ]
 ```
 
-### Three Interlocking Signals
-1. **Context-Growth Sawtooth (North-South TLS):** Multi-turn agents append tool outputs to their prompt history, producing a monotonic uplink staircase punctuated by sharp **context-compaction cliffs**, paired with small-record SSE token streaming on the downlink.
-2. **Cross-Flow Causal Coupling (North-South ↔ East-West):** Even under AES-256-GCM TLS 1.3 encryption, an actively driving agent exhibits tight phase-locked coupling: internal East-West responses (`bytes_in` from SMB, LDAP, SSH, K8s API, WinRM, Postgres) are followed within milliseconds by an encrypted uplink burst whose **byte delta correlates with the internal response volume**, followed after inference by sub-second dispatch of the next East-West probe—verified with an **OLS Granger-causality F-test**.
-3. **Session Kinematics & Human↔Agent Handoffs:** Clusters simultaneous parallel tool-call fan-outs and runs **BIC-penalized L2 optimal partitioning (dynamic programming)** over inter-action timing to distinguish classic scripted scanners, autonomous agents, and human operators—flagging exact timestamps when an intrusion transitions between autonomous agent control and manual human exploitation (including non-monotonic `Agent → Human → Agent` handoffs).
+### Three signals
 
-### Built-In False-Positive Control (Benign Coding Agents)
-Developers legitimately run coding agents (Claude Code, Cursor, etc.) that *also* produce real OODA sawtooths. `OodaTap` ships with a declarative YAML policy ([`policies/default_policy.yaml`](policies/default_policy.yaml)) that distinguishes developer loops coupled strictly to `localhost` / allowlisted git & dev servers (`benign_dev_agent`) from loops coupled to sensitive East-West lateral protocols (`SMB`, `LDAP`, `SSH`, `K8s`, `WinRM`, `Vault`, internal DBs).
+1. **Context growth:** Looks for increasing outbound TLS burst sizes, abrupt drops consistent with context compaction, and small inbound records consistent with streamed responses.
+2. **Cross-flow coupling:** Compares internal response sizes with changes in subsequent outbound burst sizes. Lag matching, correlation, and a Granger F-test assess whether one series helps predict the other. They do not establish causation.
+3. **Session timing:** Groups near-simultaneous actions and uses BIC-penalized change-point detection to identify shifts in activity. A shift may suggest a human–agent handoff, but cannot identify the operator or establish the exact time of a takeover.
+
+The engine combines these signals per source host. The [default policy](policies/default_policy.yaml) uses developer allowlists and sensitive internal activity to help distinguish legitimate coding-agent sessions from activity that warrants investigation.
+
+## Interpreting results
+
+Treat a verdict as a lead for investigation. A high composite score indicates a strong pattern match, not a calibrated probability of intrusion. For example, the synthetic developer-agent sessions score **0.85** on average but produce no alerts after policy evaluation. Check the timeline and local policy before acting on a verdict.
+
+| Input | What the analysis can use |
+| :--- | :--- |
+| PCAP / PCAPNG | Packet timestamps and sizes, plus TLS record boundaries and SNI where visible. Encrypted multiplexed streams cannot reliably be separated from these observations alone. |
+| Zeek `conn.log` + `ssl.log` / Suricata `eve.json` | Flow totals and durations. The adapters estimate burst timing and use packet counts as proxies for record counts. These are not direct measurements of individual model turns. |
+| Normalized JSONL | Burst and action events supplied by the producer. Timing accuracy depends on how those events were collected. |
 
 ---
 
@@ -87,9 +94,9 @@ uv run oodatap benchmark --seeds 15
 
 ---
 
-## Benchmark Results (Reproducible 75-Trace Synthetic Suite)
+## Synthetic benchmark
 
-Run `uv run oodatap benchmark --seeds 15` to reproduce these exact metrics locally:
+Run `uv run oodatap benchmark --seeds 15` to reproduce this 75-trace regression suite. The harness feeds generated, normalized events directly into the engine. It tests classification against the generator’s labels, not capture parsing or performance on independent traffic.
 
 | Scenario Class | Traces | Alerts | Exact Match | Mean Composite | Sawtooth | Coupler | Kinematics |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -99,7 +106,9 @@ Run `uv run oodatap benchmark --seeds 15` to reproduce these exact metrics local
 | `autonomous_agent_intrusion` | 15 | 15 | 15/15 | 0.96 | 1.00 | 0.94 | 0.95 |
 | `hybrid_human_agent_intrusion` | 15 | 15 | 15/15 | 0.93 | 1.00 | 0.97 | 0.77 |
 
-> **Summary:** Precision **100.0%** · Recall **100.0%** · F1 **100.0%** · Benign Dev-Agent FPR **0.0%** · Agent↔Human Handoff Recall **100.0%**
+> **Summary:** Precision **100.0%** · Recall **100.0%** · F1 **100.0%** · Benign Dev-Agent FPR **0.0%** · Trace-level handoff recall **100.0%**
+
+Handoff recall counts a trace as a hit if at least one handoff was detected where one was expected. It does not measure whether every transition was found, whether its direction was correct, or how close the timestamp was to the labeled event.
 
 ---
 
@@ -118,10 +127,45 @@ uv run ruff format --check .
 ```
 
 ## Roadmap
-- [ ] Live Linux host collector via eBPF (`socket` + `execve` correlation) exporting to OodaTap's JSONL contract
-- [ ] HTTP/2 multiplexed stream de-interleaving & QUIC/HTTP/3 UDP burst support
-- [ ] Real-world labeled capture dataset from open-source agentic red-team labs
-- [ ] Streaming sliding-window daemon mode for continuous Zeek/Suricata pipelines
+
+**The next major milestone is independent validation.** Before expanding collection or deploying a continuous sensor, we want to know how often analysts would receive false alerts, which signals contribute useful evidence, and how results vary by telemetry source.
+
+The versions below are proposed milestones, not release commitments. The project will keep passive collection as the default, explain the evidence behind verdicts, and publish evaluation methods and limitations.
+
+### v0.1.1 — Research hardening
+
+- [ ] Mark evidence as observed, derived, estimated, or unavailable in analysis reports.
+- [ ] Add end-to-end capture-to-report fixtures and extend CI to Windows and macOS.
+- [ ] Measure processing time and peak memory on reproducible workloads.
+- [ ] Score individual handoffs against labeled times and directions, including missed and extra transitions.
+
+### v0.2.0 — Independent validation
+
+- [ ] Build a versioned, privacy-preserving corpus of consented developer-agent sessions, routine administration, CI/CD, background traffic, and independently labeled authorized lab captures.
+- [ ] Reserve held-out sessions for evaluation. Compare capture, Zeek, and Suricata results on the same workloads where possible.
+- [ ] Report precision, recall, confusion matrices, false alerts per 1,000 monitored host-days, and handoff timing error. Measure how results change when each detector is removed.
+- [ ] Publish reproducible methods, policy settings, limitations, and results, including negative findings. Share data where consent permits.
+
+### v0.3.0 — Continuous monitoring
+
+- [ ] Stream Zeek and Suricata events using sliding time windows and bounded per-host state.
+- [ ] Handle late events, deduplicate alerts, and recover from persistent checkpoints after restarts.
+- [ ] Add health metrics, Docker and systemd deployment examples, and a multi-day replay test for resource usage and alert consistency.
+
+### v0.4.0 — Modern telemetry coverage
+
+- [ ] Evaluate observable HTTP/2 and QUIC/HTTP/3 traffic metadata. Document what remains unavailable without decryption or endpoint visibility.
+- [ ] Add an optional Linux eBPF collector for process and socket attribution using the normalized JSONL contract.
+- [ ] Compare each additional source against the passive baseline on held-out sessions.
+
+### v0.5.0 — SOC integration
+
+- [ ] Provide Elastic and Splunk integration examples, Grafana dashboards, and deployment and tuning guidance.
+- [ ] Add analyst review workflows, centralized policy management, and versioned event and alert schemas.
+
+### v1.0.0 — Production readiness
+
+A stable release requires independently measured detection performance, documented resource limits, reliable continuous operation and recovery, repeatable installation, and compatibility guarantees for public interfaces and schemas.
 
 ## Security & License
 - Security policy: [`SECURITY.md`](SECURITY.md)
