@@ -5,6 +5,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from oodatap.benchmark.generator import SCENARIO_CLASSES, ScenarioClass, generate_scenario
+from oodatap.benchmark.handoffs import HandoffLabel, HandoffMetrics, score_handoffs
 from oodatap.detectors.engine import OodaTapEngine
 from oodatap.policy import PolicyConfig
 from oodatap.schemas import VerdictLevel
@@ -21,6 +22,9 @@ class ScenarioEvaluation(BaseModel):
     predicted_verdict: VerdictLevel
     expected_handoff: bool
     detected_handoffs: int
+    handoff_labels: list[HandoffLabel]
+    handoff_predictions: list[HandoffLabel]
+    handoff_metrics: HandoffMetrics
     composite_score: float
     sawtooth_score: float
     coupler_score: float
@@ -42,6 +46,8 @@ class BenchmarkResult(BaseModel):
     exact_verdict_accuracy: float
     benign_dev_agent_fpr: float
     handoff_recall: float
+    handoff_tolerance_s: float
+    handoff_metrics: HandoffMetrics
     per_class_summary: dict[str, dict[str, float | int]] = Field(default_factory=dict)
     evaluations: list[ScenarioEvaluation] = Field(default_factory=list)
 
@@ -50,6 +56,7 @@ def run_benchmark(
     seeds_per_class: int = 5,
     base_seed: int = 100,
     policy: PolicyConfig | None = None,
+    handoff_tolerance_s: float = 5.0,
 ) -> BenchmarkResult:
     """Run OodaTap across all 5 scenario classes and return quantitative metrics."""
     engine = OodaTapEngine(policy=policy)
@@ -94,6 +101,14 @@ def run_benchmark(
                     predicted_verdict=hv.verdict,
                     expected_handoff=sc.expected_handoff,
                     detected_handoffs=len(hv.scores.kinematics.handoffs),
+                    handoff_labels=sc.handoff_labels,
+                    handoff_predictions=[
+                        HandoffLabel.model_validate(h, from_attributes=True)
+                        for h in hv.scores.kinematics.handoffs
+                    ],
+                    handoff_metrics=score_handoffs(
+                        sc.handoff_labels, hv.scores.kinematics.handoffs, handoff_tolerance_s
+                    ),
                     composite_score=hv.scores.composite,
                     sawtooth_score=hv.scores.sawtooth.score,
                     coupler_score=hv.scores.coupler.score,
@@ -146,6 +161,8 @@ def run_benchmark(
         exact_verdict_accuracy=round(exact_acc, 4),
         benign_dev_agent_fpr=round(dev_fpr, 4),
         handoff_recall=round(handoff_recall, 4),
+        handoff_tolerance_s=handoff_tolerance_s,
+        handoff_metrics=HandoffMetrics.aggregate(e.handoff_metrics for e in evaluations),
         per_class_summary=per_class,
         evaluations=evaluations,
     )

@@ -26,6 +26,7 @@ def test_generate_corpus_writes_manifest_jsonl_and_pcaps(tmp_path: Path) -> None
     manifest = json.loads((tmp_path / "corpus" / "manifest.json").read_text(encoding="utf-8"))
     assert len(manifest) == 5
     for entry in manifest:
+        assert len(entry["handoff_labels"]) == (2 if entry["expected_handoff"] else 0)
         assert (tmp_path / "corpus" / entry["jsonl"]).exists()
         assert (tmp_path / "corpus" / entry["pcap"]).exists()
 

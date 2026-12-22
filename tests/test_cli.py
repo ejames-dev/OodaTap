@@ -61,10 +61,20 @@ def test_cli_analyze_and_ingest_on_pcap(tmp_path: Path) -> None:
         assert replay_alert[key] == alert[key]
 
 
-def test_cli_benchmark() -> None:
-    res = runner.invoke(app, ["benchmark", "--seeds", "2"])
+def test_cli_benchmark(tmp_path: Path) -> None:
+    output = tmp_path / "benchmark.json"
+    res = runner.invoke(
+        app, ["benchmark", "--seeds", "2", "--handoff-tolerance", "1", "-o", str(output)]
+    )
     assert res.exit_code == 0
     assert "OodaTap Benchmark Summary" in res.stdout
+    assert "Individual handoffs" in res.stdout
+    result = json.loads(output.read_text(encoding="utf-8"))
+    assert result["handoff_tolerance_s"] == 1
+    metrics = result["handoff_metrics"]
+    assert metrics["expected"] == 4
+    assert metrics["detected"] == sum(len(e["handoff_predictions"]) for e in result["evaluations"])
+    assert metrics["matched"] + metrics["missed"] == 4
 
 
 def test_performance_cli_exports_samples(tmp_path: Path) -> None:

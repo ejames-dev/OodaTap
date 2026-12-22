@@ -5,6 +5,18 @@ All notable changes to **OodaTap** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Per-host evidence quality in CLI, HTML, and ECS reports, preserved through normalized JSONL replay.
+- Capture-to-report tests and CI coverage for Linux, Windows, and macOS on Python 3.11–3.13.
+- `oodatap performance` for seeded PCAPNG timing, throughput, and peak Python allocation measurements.
+- Individual handoff labels, timestamp matching, direction accuracy, missed and extra counts, and JSON export via `oodatap benchmark --out`.
+- Architecture documentation and a validation-first roadmap.
+
+### Known limitations
+- On the published 75-trace synthetic suite, trace-level handoff recall is 100%, but only 12 of 30 labeled transitions fall within ±5 seconds. No agent-to-human transition matches that window.
+
 ## [0.1.0] - 2026-11-24
 
 ### Added

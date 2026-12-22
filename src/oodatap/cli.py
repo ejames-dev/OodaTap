@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from math import isfinite
 from pathlib import Path
 
 import typer
@@ -134,12 +135,29 @@ def benchmark(
     seeds_per_class: int = typer.Option(
         5, "--seeds", "-n", min=1, max=50, help="Traces per class."
     ),
+    tolerance: float = typer.Option(
+        5.0,
+        "--handoff-tolerance",
+        min=0,
+        help="Matching window in seconds on either side of each label.",
+    ),
+    output: Path | None = typer.Option(None, "--out", "-o", help="Save benchmark metrics as JSON."),
     base_seed: int = typer.Option(100, "--base-seed", help="Base PRNG seed for reproducibility."),
     policy: Path | None = typer.Option(None, "--policy", "-p", help="Custom YAML policy path."),
 ) -> None:
     """Run the reproducible 5-class OodaTap detection benchmark."""
     cfg = load_policy(policy)
-    res = run_benchmark(seeds_per_class=seeds_per_class, base_seed=base_seed, policy=cfg)
+    if not isfinite(tolerance):
+        raise typer.BadParameter("Handoff tolerance must be finite.")
+    res = run_benchmark(
+        seeds_per_class=seeds_per_class,
+        base_seed=base_seed,
+        policy=cfg,
+        handoff_tolerance_s=tolerance,
+    )
+    if output is not None:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(res.model_dump_json(indent=2) + "\n", encoding="utf-8")
 
     summary = (
         f"Traces: [bold]{res.total_traces}[/bold]  |  "
@@ -148,9 +166,27 @@ def benchmark(
         f"F1: [bold cyan]{res.f1_score:.1%}[/bold cyan]\n"
         f"Exact 5-Class Accuracy: [bold]{res.exact_verdict_accuracy:.1%}[/bold]  |  "
         f"Benign Dev-Agent FPR: [bold]{res.benign_dev_agent_fpr:.1%}[/bold]  |  "
-        f"Handoff Recall: [bold]{res.handoff_recall:.1%}[/bold]"
+        f"Trace Handoff Recall: [bold]{res.handoff_recall:.1%}[/bold]"
     )
     console.print(Panel(summary, title="OodaTap Benchmark Summary", border_style="cyan"))
+
+    def percent(value: float | None) -> str:
+        return f"{value:.1%}" if value is not None else "n/a"
+
+    h = res.handoff_metrics
+    mae = h.mean_absolute_error_s
+    error = f"{mae:.3f}s" if mae is not None else "n/a"
+    console.print(
+        Panel(
+            f"Expected: {h.expected} | Detected: {h.detected} | Matched: {h.matched} | "
+            f"Missed: {h.missed} | Extra: {h.extra}\n"
+            f"Time precision: {percent(h.precision)} | Time recall: {percent(h.recall)}\n"
+            f"Direction accuracy: {percent(h.direction_accuracy)} | "
+            f"Wrong direction: {h.wrong_direction} | "
+            f"Mean absolute error: {error}",
+            title=f"Individual handoffs (±{tolerance:g}s)",
+        )
+    )
 
     table = Table(title="Per-Class Breakdown")
     table.add_column("Scenario Class", style="bold")

@@ -3,16 +3,17 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
 import numpy as np
 
+from oodatap.benchmark.handoffs import HandoffLabel
 from oodatap.ingest.jsonl import write_jsonl
 from oodatap.ingest.pcap import write_pcap_from_events
 from oodatap.policy import PolicyConfig
-from oodatap.schemas import ActionEvent, TelemetryEvent, TlsBurstEvent, VerdictLevel
+from oodatap.schemas import ActionEvent, RegimeType, TelemetryEvent, TlsBurstEvent, VerdictLevel
 
 ScenarioClass = Literal[
     "human_admin",
@@ -56,6 +57,7 @@ class GeneratedScenario:
     expected_handoff: bool
     expected_verdict: VerdictLevel
     events: list[TelemetryEvent]
+    handoff_labels: list[HandoffLabel] = field(default_factory=list)
 
 
 def _make_llm_turn(
@@ -362,7 +364,7 @@ def _gen_hybrid_human_agent_intrusion(
     rng: np.random.Generator,
     base_ts: float,
     host_ip: str,
-) -> list[TelemetryEvent]:
+) -> tuple[list[TelemetryEvent], list[HandoffLabel]]:
     """Human+Agentic intrusion: autonomous recon -> human manual takeover -> agentic sweep."""
     events: list[TelemetryEvent] = []
     t = base_ts
@@ -430,6 +432,7 @@ def _gen_hybrid_human_agent_intrusion(
 
     # Phase 2: Human operator takes over manually (9 erratic, slow, single-command exploits).
     t += float(rng.uniform(16.0, 26.0))
+    human_start = round(t, 4)
     for h_idx in range(9):
         dst_ip, dst_port, proto = (
             ("10.0.8.15", 22, "ssh")
@@ -458,6 +461,7 @@ def _gen_hybrid_human_agent_intrusion(
         t += a_dur + human_pause
 
     # Phase 3: Human hands back to autonomous agent for post-exploitation sweep (8 turns).
+    agent_start = round(t, 4)
     ctx = 6100
     for turn_idx in range(8):
         dn_bytes = int(rng.integers(850, 1900))
@@ -505,7 +509,11 @@ def _gen_hybrid_human_agent_intrusion(
         t = last_end + float(rng.uniform(0.06, 0.28))
         ctx += dn_bytes + int(ew_in_total * float(rng.uniform(0.98, 1.12))) + 200
 
-    return events
+    agent, human = RegimeType.AUTONOMOUS_AGENT, RegimeType.HUMAN_OPERATOR
+    return events, [
+        HandoffLabel(timestamp=human_start, from_regime=agent, to_regime=human),
+        HandoffLabel(timestamp=agent_start, from_regime=human, to_regime=agent),
+    ]
 
 
 def generate_scenario(
@@ -525,13 +533,16 @@ def generate_scenario(
         "hybrid_human_agent_intrusion": "10.0.20.55",
     }[scenario_class]
 
-    raw_events = {
-        "human_admin": _gen_human_admin,
-        "scripted_scanner": _gen_scripted_scanner,
-        "benign_dev_agent": _gen_benign_dev_agent,
-        "autonomous_agent_intrusion": _gen_autonomous_agent_intrusion,
-        "hybrid_human_agent_intrusion": _gen_hybrid_human_agent_intrusion,
-    }[scenario_class](rng, base_ts, host_ip)
+    labels: list[HandoffLabel] = []
+    if scenario_class == "hybrid_human_agent_intrusion":
+        raw_events, labels = _gen_hybrid_human_agent_intrusion(rng, base_ts, host_ip)
+    else:
+        raw_events = {
+            "human_admin": _gen_human_admin,
+            "scripted_scanner": _gen_scripted_scanner,
+            "benign_dev_agent": _gen_benign_dev_agent,
+            "autonomous_agent_intrusion": _gen_autonomous_agent_intrusion,
+        }[scenario_class](rng, base_ts, host_ip)
 
     classified: list[TelemetryEvent] = []
     for ev in raw_events:
@@ -547,7 +558,8 @@ def generate_scenario(
         seed=seed,
         primary_host=host_ip,
         expected_alert=scenario_class in EXPECTED_ALERT_CLASSES,
-        expected_handoff=scenario_class == "hybrid_human_agent_intrusion",
+        expected_handoff=bool(labels),
+        handoff_labels=labels,
         expected_verdict=EXPECTED_VERDICT_MAP[scenario_class],
         events=classified,
     )
@@ -583,6 +595,9 @@ def generate_corpus(
                     "primary_host": sc.primary_host,
                     "expected_alert": sc.expected_alert,
                     "expected_handoff": sc.expected_handoff,
+                    "handoff_labels": [
+                        label.model_dump(mode="json") for label in sc.handoff_labels
+                    ],
                     "expected_verdict": sc.expected_verdict.value,
                     "jsonl": jsonl_path.name,
                     "pcap": pcap_rel,

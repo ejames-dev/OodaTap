@@ -111,7 +111,27 @@ Run `uv run oodatap benchmark --seeds 15` to reproduce this 75-trace regression 
 
 > **Summary:** Precision **100.0%** · Recall **100.0%** · F1 **100.0%** · Benign Dev-Agent FPR **0.0%** · Trace-level handoff recall **100.0%**
 
-Handoff recall counts a trace as a hit if at least one handoff was detected where one was expected. It does not measure whether every transition was found, whether its direction was correct, or how close the timestamp was to the labeled event.
+### Individual handoffs
+
+```bash
+uv run oodatap benchmark --seeds 15 --handoff-tolerance 5 --out out/handoffs.json
+```
+
+All 15 hybrid traces contained a detected handoff, but **only 12 of 30 labeled transitions matched within ±5 seconds**. Trace-level recall counts any detection on a positive trace. It does not measure timestamp accuracy.
+
+| Metric | 75-trace synthetic suite |
+| --- | ---: |
+| Labeled / detected / matched | 30 / 30 / 12 |
+| Missed labels / extra detections | 18 / 18 |
+| Timing precision / recall | 40.0% / 40.0% |
+| Correct direction among matched pairs | 12/12 |
+| Mean absolute time error among matched pairs | 1.966 s |
+
+All 12 matches were human-to-agent transitions. **None of the 15 agent-to-human transitions matched**: the detector placed them roughly 16–26 seconds before the first labeled human action. The matched-only direction and timing metrics therefore describe just one direction. The benchmark does not establish when control actually changed during a pause.
+
+The generator labels the first event of each new phase: a human action or the returning agent's first TLS burst. Labels are stored in the corpus manifest, not supplied to the detector. Within each trace, the evaluator pairs detections and labels one-to-one in time order, maximizing matches within the inclusive window and then minimizing total absolute error. Direction is checked after matching. An out-of-window prediction can leave both a missed label and an extra detection. Metrics with no denominator are reported as `n/a` (`null` in JSON).
+
+The JSON report includes aggregate `handoff_metrics` and each trace’s labels, predictions, and scores. The original `handoff_recall` field remains trace-level.
 
 ---
 
@@ -162,7 +182,7 @@ The versions below are proposed milestones, not release commitments. The project
 - [x] Mark evidence as observed, derived, estimated, or unavailable in analysis reports.
 - [x] Add end-to-end capture-to-report fixtures and extend CI to Windows and macOS.
 - [x] Measure processing time and peak memory on reproducible workloads.
-- [ ] Score individual handoffs against labeled times and directions, including missed and extra transitions.
+- [x] Score individual handoffs against labeled times and directions, including missed and extra transitions.
 
 ### v0.2.0 — Independent validation
 
