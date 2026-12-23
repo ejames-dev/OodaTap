@@ -14,6 +14,7 @@ from yaml import YAMLError
 from oodatap import __version__
 from oodatap.benchmark.evaluate import run_benchmark
 from oodatap.benchmark.generator import generate_corpus
+from oodatap.benchmark.iot23 import REVISION, prepare_iot23
 from oodatap.benchmark.performance import run_performance
 from oodatap.benchmark.validation import CorpusError, run_validation
 from oodatap.detectors.engine import OodaTapEngine
@@ -212,6 +213,21 @@ def benchmark(
             f"{stats['mean_kinematics']:.2f}",
         )
     console.print(table)
+
+
+@app.command("prepare-iot23")
+def prepare_iot23_cmd(
+    source: Path = typer.Argument(..., help="Local folder with pinned benign 4.log, 5.log, 7.log."),
+    output: Path = typer.Option(Path("validation-data") / REVISION, "--out", "-o"),
+) -> None:
+    """Prepare the public IoT-23 benign pilot offline, without running detection."""
+    try:
+        manifest = prepare_iot23(source, output)
+    except CorpusError as exc:
+        raise typer.BadParameter(str(exc)) from None
+    except OSError:
+        raise typer.BadParameter("Check the three source files and output permissions.") from None
+    typer.echo(f"Prepared {REVISION}: {len(manifest.sessions)} sessions. No verdicts computed.")
 
 
 @app.command()

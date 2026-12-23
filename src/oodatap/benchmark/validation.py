@@ -16,7 +16,7 @@ from oodatap.policy import PolicyConfig
 
 Split = Literal["development", "held-out"]
 Adapter = Literal["pcap", "pcapng", "jsonl", "zeek", "suricata"]
-Origin = Literal["synthetic", "consented", "authorized-lab"]
+Origin = Literal["synthetic", "consented", "authorized-lab", "public-lab"]
 
 
 class CorpusError(ValueError):
