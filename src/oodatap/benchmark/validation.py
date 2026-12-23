@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, model_validator
 from oodatap.detectors.engine import OodaTapEngine
 from oodatap.ingest.base import load_events
 from oodatap.policy import PolicyConfig
+from oodatap.schemas import AnalysisReport
 
 Split = Literal["development", "held-out"]
 Adapter = Literal["pcap", "pcapng", "jsonl", "zeek", "suricata"]
@@ -121,10 +122,10 @@ def _source(root: Path, relative: Path) -> Path:
     return path
 
 
-def run_validation(
-    manifest: Path, split: Split = "development", policy: PolicyConfig | None = None
-) -> ValidationReport:
-    """Validate split boundaries first, then analyze only the selected sessions."""
+def select_sessions(
+    manifest: Path, split: Split
+) -> tuple[Origin, list[tuple[int, Session, Adapter, Path]]]:
+    """Check the complete manifest before reading any selected telemetry."""
     corpus = Manifest.model_validate(
         json.loads(manifest.read_bytes(), object_pairs_hook=_unique_keys)
     )
@@ -163,20 +164,37 @@ def run_validation(
     ):
         raise CorpusError("Provide workload categories for all selected sessions or none")
 
+    return corpus.origin, selected
+
+
+def analyze_session(
+    engine: OodaTapEngine, index: int, session: Session, adapter: Adapter, path: Path
+) -> AnalysisReport:
+    """Fail closed on parsing errors or incomplete label coverage."""
+    try:
+        _, events = load_events(path, fmt=adapter, policy=engine.policy)
+        report = engine.analyze_events(events, adapter=adapter)
+    except Exception as exc:
+        # Adapter errors may contain private record contents. Fail the entire run.
+        raise CorpusError(f"Session {index}: cannot analyze {adapter} input") from exc
+    if {host.host_ip for host in report.host_verdicts} != set(session.hosts):
+        raise CorpusError(
+            f"Session {index}: labels must cover exactly the observed {adapter} hosts"
+        )
+    return report
+
+
+def run_validation(
+    manifest: Path, split: Split = "development", policy: PolicyConfig | None = None
+) -> ValidationReport:
+    """Validate split boundaries first, then analyze only the selected sessions."""
+    origin, selected = select_sessions(manifest, split)
+    adapters = selected[0][1].sources.keys()
     engine = OodaTapEngine(policy=policy)
     rows: dict[tuple[Workload | None, Adapter], list[tuple[HostLabel, bool]]] = defaultdict(list)
     counts: dict[tuple[Workload | None, Adapter], int] = defaultdict(int)
     for index, session, adapter, path in selected:
-        try:
-            _, events = load_events(path, fmt=adapter, policy=engine.policy)
-            report = engine.analyze_events(events, adapter=adapter)
-        except Exception as exc:
-            # Adapter errors may contain private record contents. Fail the entire run.
-            raise CorpusError(f"Session {index}: cannot analyze {adapter} input") from exc
-        if {host.host_ip for host in report.host_verdicts} != set(session.hosts):
-            raise CorpusError(
-                f"Session {index}: labels must cover exactly the observed {adapter} hosts"
-            )
+        report = analyze_session(engine, index, session, adapter, path)
         alerts = {host.host_ip for host in report.alerting_hosts}
         observations = [(label, ip in alerts) for ip, label in session.hosts.items()]
         # A closed category vocabulary prevents arbitrary group IDs entering reports.
@@ -192,7 +210,7 @@ def run_validation(
 
     workloads = {bucket for bucket, _ in rows if bucket is not None}
     return ValidationReport(
-        origin=corpus.origin,
+        origin=origin,
         split=split,
         adapters=metrics(None),
         by_workload={bucket: metrics(bucket) for bucket in sorted(workloads)},

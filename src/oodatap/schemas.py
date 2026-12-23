@@ -214,6 +214,15 @@ class HostVerdict(BaseModel):
             "action_timing": EvidenceQuality.summarize(a.timing_quality for a in self.actions),
         }
 
+    @property
+    def is_alert(self) -> bool:
+        """Whether this verdict appears in the default operational alert list."""
+        return self.verdict in {
+            VerdictLevel.AGENTIC_OODA_INTRUSION,
+            VerdictLevel.HYBRID_HUMAN_AGENT_INTRUSION,
+            VerdictLevel.SUSPICIOUS_LOOP,
+        }
+
 
 class AnalysisReport(BaseModel):
     """Top-level report emitted by an OodaTap analysis run."""
@@ -228,9 +237,4 @@ class AnalysisReport(BaseModel):
     @property
     def alerting_hosts(self) -> list[HostVerdict]:
         """Hosts whose verdict requires analyst attention."""
-        alert_levels = {
-            VerdictLevel.AGENTIC_OODA_INTRUSION,
-            VerdictLevel.HYBRID_HUMAN_AGENT_INTRUSION,
-            VerdictLevel.SUSPICIOUS_LOOP,
-        }
-        return [hv for hv in self.host_verdicts if hv.verdict in alert_levels]
+        return [hv for hv in self.host_verdicts if hv.is_alert]

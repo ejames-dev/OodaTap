@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from math import isfinite
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from rich.table import Table
 from yaml import YAMLError
 
 from oodatap import __version__
+from oodatap.benchmark.ablation import run_ablation
 from oodatap.benchmark.evaluate import run_benchmark
 from oodatap.benchmark.generator import generate_corpus
 from oodatap.benchmark.iot23 import REVISION, prepare_iot23
@@ -230,20 +232,12 @@ def prepare_iot23_cmd(
     typer.echo(f"Prepared {REVISION}: {len(manifest.sessions)} sessions. No verdicts computed.")
 
 
-@app.command()
-def validate(
-    manifest: Path = typer.Argument(..., help="Local versioned validation manifest."),
-    held_out: bool = typer.Option(False, "--held-out", help="Evaluate only the held-out split."),
-    policy: Path | None = typer.Option(None, "--policy", "-p"),
-    output: Path | None = typer.Option(None, "--out", "-o", help="New aggregate JSON file."),
-) -> None:
-    """Evaluate labeled telemetry files; print aggregate results without host identifiers."""
+@contextmanager
+def _evaluation_policy(policy: Path | None):
     try:
         if policy is not None and not policy.is_file():
             raise CorpusError("Missing policy file")
-        result = run_validation(
-            manifest, split="held-out" if held_out else "development", policy=load_policy(policy)
-        )
+        yield load_policy(policy)
     except CorpusError as exc:
         raise typer.BadParameter(str(exc)) from None
     except (OSError, ValueError, YAMLError):
@@ -252,7 +246,9 @@ def validate(
             "Check manifest fields, split, policy, source files and exact host coverage. "
             "Private input details omitted."
         ) from None
-    payload = result.model_dump_json(indent=2)
+
+
+def _emit_aggregate(payload: str, output: Path | None) -> None:
     if output is not None:
         try:
             output.parent.mkdir(parents=True, exist_ok=True)
@@ -261,6 +257,40 @@ def validate(
         except OSError:
             raise typer.BadParameter("Choose a new, writable output file.") from None
     typer.echo(payload)
+
+
+@app.command()
+def ablate(
+    manifest: Path | None = typer.Argument(
+        None, help="Development manifest; omit for synthetic suite."
+    ),
+    seeds: int | None = typer.Option(
+        None, "--seeds", min=1, max=50, help="Synthetic seeds per class (default 15)."
+    ),
+    policy: Path | None = typer.Option(None, "--policy", "-p"),
+    output: Path | None = typer.Option(None, "--out", "-o", help="New aggregate JSON file."),
+) -> None:
+    """Compare baseline with four single-component removals. Never score held-out sessions."""
+    if manifest is not None and seeds is not None:
+        raise typer.BadParameter("--seeds only applies to the synthetic suite")
+    with _evaluation_policy(policy) as cfg:
+        result = run_ablation(manifest, seeds=seeds or 15, policy=cfg)
+    _emit_aggregate(result.model_dump_json(indent=2), output)
+
+
+@app.command()
+def validate(
+    manifest: Path = typer.Argument(..., help="Local versioned validation manifest."),
+    held_out: bool = typer.Option(False, "--held-out", help="Evaluate only the held-out split."),
+    policy: Path | None = typer.Option(None, "--policy", "-p"),
+    output: Path | None = typer.Option(None, "--out", "-o", help="New aggregate JSON file."),
+) -> None:
+    """Evaluate labeled telemetry files; print aggregate results without host identifiers."""
+    with _evaluation_policy(policy) as cfg:
+        result = run_validation(
+            manifest, split="held-out" if held_out else "development", policy=cfg
+        )
+    _emit_aggregate(result.model_dump_json(indent=2), output)
 
 
 @app.command()

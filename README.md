@@ -93,6 +93,7 @@ uv run oodatap benchmark --seeds 15
 | `oodatap ingest <file> -o <out.jsonl>` | Normalize raw network telemetry into OodaTap's canonical burst/action JSONL contract. |
 | `oodatap benchmark -n 15` | Evaluate Precision, Recall, F1, Benign Dev-Agent FPR, and Handoff Recall across 5 labeled traffic classes. |
 | `oodatap prepare-iot23 <folder>` | Development branch: prepare the [public benign background pilot](docs/iot23-pilot.md) from three local Zeek files. |
+| `oodatap ablate [manifest]` | Compare four [single-component removals](docs/ablation.md) on development sessions or the synthetic suite. |
 | `oodatap validate examples/validation.json` | Development branch: score labeled files by adapter. See the [validation guide](docs/validation.md). |
 | `oodatap performance --out out/performance.json` | Measure PCAPNG ingestion and analysis time, throughput, and peak Python allocations. |
 | `oodatap generate-corpus -o corpus/` | Generate labeled JSONL + Wireshark-openable binary `.pcap` traces on disk. |
@@ -193,7 +194,8 @@ The versions below are proposed milestones, not release commitments. The project
 - [x] Exercise five [controlled enterprise workloads](docs/enterprise-lab.md) with a local model, package builds, administration, CI/CD and developer tools. These are scripted development sessions, not employee telemetry.
 - [ ] Build a versioned, privacy-preserving corpus of consented developer-agent sessions, routine administration, CI/CD, background traffic, and independently labeled authorized lab captures.
 - [ ] Reserve held-out sessions for evaluation. Compare capture, Zeek, and Suricata results on the same workloads where possible.
-- [ ] Report precision, recall, confusion matrices, false alerts per 1,000 monitored host-days, and handoff timing error. Measure how results change when each detector is removed.
+- [x] Run [paired detector and developer-suppression ablations](docs/ablation.md) on the three development cohorts.
+- [ ] Report independent precision, recall, confusion matrices, false alerts per 1,000 monitored host-days, and handoff timing error.
 - [ ] Publish reproducible methods, policy settings, limitations, and results, including negative findings. Share data where consent permits.
 
 ### v0.3.0 — Continuous monitoring
