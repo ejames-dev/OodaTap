@@ -193,7 +193,8 @@ The versions below are proposed milestones, not release commitments. The project
 - [x] Add a versioned [IoT-23 background pilot](docs/iot23-pilot.md). Two development captures yielded one suspicious-loop false alert in 25 source-IP sessions. The third capture remains held out.
 - [x] Exercise five [controlled enterprise workloads](docs/enterprise-lab.md) with a local model, package builds, administration, CI/CD and developer tools. These are scripted development sessions, not employee telemetry.
 - [ ] Build a versioned, privacy-preserving corpus of consented developer-agent sessions, routine administration, CI/CD, background traffic, and independently labeled authorized lab captures.
-- [ ] Reserve held-out sessions for evaluation. Compare capture, Zeek, and Suricata results on the same workloads where possible.
+- [x] Complete a [paired development replay](docs/adapter-study.md) across PCAP, PCAPNG, JSONL, Zeek, and Suricata. The public holdout remains unscored.
+- [ ] Reserve independent enterprise groups and freeze the policy and evaluation plan before held-out scoring.
 - [x] Run [paired detector and developer-suppression ablations](docs/ablation.md) on the three development cohorts.
 - [ ] Report independent precision, recall, confusion matrices, false alerts per 1,000 monitored host-days, and handoff timing error.
 - [ ] Publish reproducible methods, policy settings, limitations, and results, including negative findings. Share data where consent permits.
