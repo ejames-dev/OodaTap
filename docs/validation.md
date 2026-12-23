@@ -15,6 +15,10 @@ The expected PCAPNG matrix is **2 TP, 3 TN, 0 FP, 0 FN**. The host-day rate is `
 
 The [IoT-23 pilot](iot23-pilot.md) uses independently labeled benign device traffic. It is a separate `public-lab` cohort, not part of the synthetic suite or a substitute for consented developer sessions. Its offline importer fixes the development and held-out group assignment before scoring.
 
+## Controlled enterprise workloads
+
+The [enterprise lab](enterprise-lab.md) runs five types of real jobs against disposable loopback services. Its `controlled-lab` results are kept separate from public data and consented users. All repetitions stay in the development split.
+
 ## Prepare a private corpus
 
 1. Use only data you are authorized to process. Keep the consent record, capture scope, retention deadline, and label review history in a separate controlled location. `origin` records a declaration, not proof of permission.
@@ -44,8 +48,9 @@ Create a JSON file in the private corpus root. For example, this **illustrative*
 }
 ```
 
-- Use one `origin` per manifest: `synthetic`, `public-lab`, `consented`, or `authorized-lab`. Do not combine these populations.
+- Use one `origin` per manifest: `synthetic`, `public-lab`, `controlled-lab`, `consented`, or `authorized-lab`. Do not combine these populations.
 - `group` accepts letters, digits, underscores and hyphens. `split` is `development` or `held-out`. Both splits are checked for reused group IDs and resolved input paths. All declared files must exist; only selected sessions are analyzed.
+- Optional `workload` is one of `coding-agent`, `build-install`, `administration`, `ci-cd` or `workstation`. Assign it to every session in the selected split or none. The `by_workload` section of the report breaks down adapter results by category without counting sessions twice in the totals. It is empty for uncategorized manifests.
 - `sources` maps `pcap`, `pcapng`, `zeek`, `suricata`, or `jsonl` to unique paths relative to the manifest directory. A sibling Zeek `ssl.log` is read automatically. Use separate directories per session. Paths must resolve inside the corpus root.
 - Each source must represent the same time interval and same hosts within a session. Use the same set of adapters for all sessions in a split. Keep unpaired data in a separate evaluation. A mismatch between labels and observed source IPs stops the run rather than silently dropping hosts. Investigate and record coverage failures before interpreting results.
 - `hosts` uses the exact source IP strings emitted by the adapters. `expected_alert` must be a JSON boolean. Optional `monitored_seconds` must be positive. Duplicate JSON keys and unrecognized fields are rejected.

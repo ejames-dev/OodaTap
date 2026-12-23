@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 from collections.abc import Sequence
 from ipaddress import ip_address
 from pathlib import Path
@@ -16,7 +17,8 @@ from oodatap.policy import PolicyConfig
 
 Split = Literal["development", "held-out"]
 Adapter = Literal["pcap", "pcapng", "jsonl", "zeek", "suricata"]
-Origin = Literal["synthetic", "consented", "authorized-lab", "public-lab"]
+Origin = Literal["synthetic", "consented", "authorized-lab", "public-lab", "controlled-lab"]
+Workload = Literal["coding-agent", "build-install", "administration", "ci-cd", "workstation"]
 
 
 class CorpusError(ValueError):
@@ -42,6 +44,7 @@ class HostLabel(ManifestModel):
 class Session(ManifestModel):
     group: str = Field(min_length=1, pattern=r"^[A-Za-z0-9_-]+$")
     split: Split
+    workload: Workload | None = None
     sources: dict[Adapter, Path] = Field(min_length=1)
     hosts: dict[str, HostLabel] = Field(min_length=1)
 
@@ -79,6 +82,7 @@ class ValidationReport(BaseModel):
     origin: Origin
     split: Split
     adapters: dict[Adapter, AdapterMetrics]
+    by_workload: dict[Workload, dict[Adapter, AdapterMetrics]] = Field(default_factory=dict)
 
 
 def summarize(rows: Sequence[tuple[HostLabel, bool]], sessions: int) -> AdapterMetrics:
@@ -154,9 +158,14 @@ def run_validation(
     if any(session.sources.keys() != adapters for _, session, _, _ in selected):
         raise CorpusError("Use the same set of adapters for every session in the selected split")
 
+    if any(session.workload is None for _, session, _, _ in selected) and any(
+        session.workload is not None for _, session, _, _ in selected
+    ):
+        raise CorpusError("Provide workload categories for all selected sessions or none")
+
     engine = OodaTapEngine(policy=policy)
-    rows: dict[Adapter, list[tuple[HostLabel, bool]]] = {}
-    counts: dict[Adapter, int] = {}
+    rows: dict[tuple[Workload | None, Adapter], list[tuple[HostLabel, bool]]] = defaultdict(list)
+    counts: dict[tuple[Workload | None, Adapter], int] = defaultdict(int)
     for index, session, adapter, path in selected:
         try:
             _, events = load_events(path, fmt=adapter, policy=engine.policy)
@@ -169,12 +178,22 @@ def run_validation(
                 f"Session {index}: labels must cover exactly the observed {adapter} hosts"
             )
         alerts = {host.host_ip for host in report.alerting_hosts}
-        counts[adapter] = counts.get(adapter, 0) + 1
-        rows.setdefault(adapter, []).extend(
-            (label, ip in alerts) for ip, label in session.hosts.items()
-        )
+        observations = [(label, ip in alerts) for ip, label in session.hosts.items()]
+        # A closed category vocabulary prevents arbitrary group IDs entering reports.
+        for bucket in {None, session.workload}:
+            rows[bucket, adapter].extend(observations)
+            counts[bucket, adapter] += 1
+
+    def metrics(bucket: Workload | None) -> dict[Adapter, AdapterMetrics]:
+        return {
+            adapter: summarize(rows[bucket, adapter], counts[bucket, adapter])
+            for adapter in sorted(adapters)
+        }
+
+    workloads = {bucket for bucket, _ in rows if bucket is not None}
     return ValidationReport(
         origin=corpus.origin,
         split=split,
-        adapters={key: summarize(data, counts[key]) for key, data in rows.items()},
+        adapters=metrics(None),
+        by_workload={bucket: metrics(bucket) for bucket in sorted(workloads)},
     )
