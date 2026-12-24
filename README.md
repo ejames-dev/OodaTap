@@ -194,6 +194,7 @@ The versions below are proposed milestones, not release commitments. The project
 - [x] Exercise five [controlled enterprise workloads](docs/enterprise-lab.md) with a local model, package builds, administration, CI/CD and developer tools. These are scripted development sessions, not employee telemetry.
 - [ ] Build a versioned, privacy-preserving [independent corpus](docs/independent-study.md) of consented developer-agent sessions, routine administration, CI/CD, background traffic, and independently labeled authorized lab captures.
 - [x] Complete a [paired development replay](docs/adapter-study.md) across PCAP, PCAPNG, JSONL, Zeek, and Suricata. The public holdout remains unscored.
+- [x] Add a [development handoff evaluator](docs/independent-study.md#development-control-ledger-v1) for independent control records. Lab evidence is still pending.
 - [ ] Reserve independent enterprise groups and freeze the policy and evaluation plan before held-out scoring.
 - [x] Run [paired detector and developer-suppression ablations](docs/ablation.md) on the three development cohorts.
 - [ ] Report independent precision, recall, confusion matrices, false alerts per 1,000 monitored host-days, and handoff timing error.
