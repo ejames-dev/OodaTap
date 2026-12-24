@@ -198,6 +198,7 @@ The versions below are proposed milestones, not release commitments. The project
 - [x] Add a [development handoff evaluator](docs/independent-study.md#development-control-ledger-v1) for independent control records. Lab evidence is still pending.
 - [ ] Reserve independent enterprise groups and freeze the policy and evaluation plan before held-out scoring.
 - [x] Run [paired detector and developer-suppression ablations](docs/ablation.md) on the three development cohorts.
+- [x] Test [fallback and window sensitivity](docs/fallback-study.md). Removing fallback reduced five-minute public-lab false alerts but lost all 30 synthetic Zeek positives. No scoring changes adopted.
 - [ ] Report independent precision, recall, confusion matrices, false alerts per 1,000 monitored host-days, and handoff timing error.
 - [ ] Publish reproducible methods, policy settings, limitations, and results, including negative findings. Share data where consent permits.
 

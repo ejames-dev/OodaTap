@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- [Development comparison](docs/fallback-study.md) of fallback, coupled-cycle requirements and window length on public-lab and synthetic data. The production policy is unchanged.
 - [CICIDS2017 Monday replay](docs/cic-monday.md) with aggregate false-alert results and a connection-only control.
 - Development-only [control ledger evaluation](docs/independent-study.md#development-control-ledger-v1) with per-adapter handoff timing, direction and clock exclusions.
 - Proposed [independent study protocol](docs/independent-study.md) and manifest-only enterprise study preflight.

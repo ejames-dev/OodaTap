@@ -22,7 +22,7 @@ Of the primary TNs, 980 were benign and five scripted automation. No hybrid intr
 
 **Fallback warrants investigation.** Recomputing just the weighted score from detector outputs, 66 of 135 alerts were below 0.40 before the kinematic fallback. Six of seven intrusion windows were below 0.58 before fallback. Separately, six of seven had zero coupled cycles. All seven had multiple internal targets and policy-classified sensitive actions; none reached a coupling score of 0.55. The default intrusion rule permits those action characteristics to satisfy its secondary gate. This is a diagnostic decomposition, not a threshold recommendation.
 
-The exploratory control produced six more alerts in aggregate, not necessarily six newly alerting windows. Removing enrichment did not resolve the burden. Next, test fallback dependence and window sensitivity separately from production, retaining synthetic positive controls and requiring independent positive evidence before policy changes.
+The exploratory control produced six more alerts in aggregate, not necessarily six newly alerting windows. Removing enrichment did not resolve the burden. The [follow-up study](fallback-study.md) tested fallback dependence and window sensitivity with synthetic regression controls. Independent positive evidence is still required before policy changes.
 
 ## Reproduce locally
 
