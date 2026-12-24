@@ -5,6 +5,16 @@ All notable changes to **OodaTap** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `oodatap validate` for versioned local manifests, separate development and held-out groups, paired adapters, workload breakdowns and aggregate false-alert rates when monitored time is known.
+- `oodatap prepare-iot23` for the pinned public benign pilot and a separate [controlled workload runner](docs/enterprise-lab.md) for five development workflows.
+- `oodatap ablate` for [paired component comparisons](docs/ablation.md) and an offline [cross-adapter replay study](docs/adapter-study.md) with aggregate results.
+
+### Validation limits
+- Synthetic, controlled and public IoT pilots are not independent enterprise validation. The replay found different detailed verdicts across telemetry sources. Default detection policy and thresholds are unchanged.
+
 ## [0.1.1] - 2026-12-22
 
 ### Added
