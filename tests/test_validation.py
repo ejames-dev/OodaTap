@@ -135,11 +135,12 @@ def test_unpaired_workloads_cannot_be_compared(tmp_path: Path) -> None:
         run_validation(write_manifest(tmp_path, session(), other))
 
 
-def test_zeek_auto_discovery_cannot_span_splits(tmp_path: Path) -> None:
+@pytest.mark.parametrize("second_split", ["development", "held-out"])
+def test_zeek_auto_discovery_cannot_span_sessions(tmp_path: Path, second_split: str) -> None:
     for name in ("dev.log", "held.log", "ssl.log"):
         (tmp_path / name).touch()
     dev = session()
-    held = session("other", split="held-out")
+    held = session("other", split=second_split)
     dev["sources"] = {"zeek": "dev.log"}
     held["sources"] = {"zeek": "held.log"}
     with pytest.raises(CorpusError, match="sidecar"):

@@ -132,7 +132,7 @@ def select_sessions(
     root = manifest.resolve().parent
     selected: list[tuple[int, Session, Adapter, Path]] = []
     seen: set[Path] = set()
-    sidecars: dict[Path, Split] = {}
+    sidecars: set[Path] = set()
     groups: dict[str, Split] = {}
     for index, session in enumerate(corpus.sessions, 1):
         if groups.setdefault(session.group, session.split) != session.split:
@@ -147,8 +147,9 @@ def select_sessions(
                 sibling = source.with_name("ssl.log")
                 if sibling.exists() and sibling != source:
                     ssl = _source(root, sibling.relative_to(root))
-                    if ssl in seen or sidecars.setdefault(ssl, session.split) != session.split:
+                    if ssl in seen or ssl in sidecars:
                         raise CorpusError("Overlapping Zeek sidecar")
+                    sidecars.add(ssl)
             if session.split == split:
                 selected.append((index, session, adapter, source))
     if not selected:
