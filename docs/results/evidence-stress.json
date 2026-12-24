@@ -1,0 +1,1260 @@
+{
+  "origin": "synthetic",
+  "split": "development",
+  "adapters": {
+    "pcap": {
+      "original": {
+        "negative": {
+          "observations": 45,
+          "variants": {
+            "baseline": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "autonomous_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "hybrid_human_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        }
+      },
+      "single_target": {
+        "negative": {
+          "observations": 45,
+          "variants": {
+            "baseline": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "autonomous_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "hybrid_human_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        }
+      },
+      "missing_response_counts": {
+        "negative": {
+          "observations": 45,
+          "variants": {
+            "baseline": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "autonomous_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "hybrid_human_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        }
+      },
+      "unavailable_timing": {
+        "negative": {
+          "observations": 45,
+          "variants": {
+            "baseline": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "autonomous_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "hybrid_human_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        }
+      },
+      "combined": {
+        "negative": {
+          "observations": 45,
+          "variants": {
+            "baseline": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "autonomous_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "hybrid_human_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        }
+      }
+    },
+    "zeek": {
+      "original": {
+        "negative": {
+          "observations": 45,
+          "variants": {
+            "baseline": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "autonomous_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 15,
+              "intrusions_lost_vs_baseline": 15
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "hybrid_human_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 3,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 15,
+              "intrusions_lost_vs_baseline": 3
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 3,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 3,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 3,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 15,
+              "intrusions": 3,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        }
+      },
+      "single_target": {
+        "negative": {
+          "observations": 45,
+          "variants": {
+            "baseline": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "autonomous_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 15,
+              "intrusions_lost_vs_baseline": 15
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 15
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 15,
+              "intrusions_lost_vs_baseline": 15
+            }
+          }
+        },
+        "hybrid_human_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 3,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 15,
+              "intrusions_lost_vs_baseline": 3
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 3,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 3
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 3,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 15,
+              "intrusions_lost_vs_baseline": 3
+            }
+          }
+        }
+      },
+      "missing_response_counts": {
+        "negative": {
+          "observations": 45,
+          "variants": {
+            "baseline": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "autonomous_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 14,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 14,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 14,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 14,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 14,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 14,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "hybrid_human_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 15,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 15,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 15,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        }
+      },
+      "unavailable_timing": {
+        "negative": {
+          "observations": 45,
+          "variants": {
+            "baseline": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "autonomous_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 15,
+              "intrusions_lost_vs_baseline": 15
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 15,
+              "intrusions": 15,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "hybrid_human_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 3,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 15,
+              "intrusions_lost_vs_baseline": 3
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 3,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 3,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 15,
+              "intrusions": 3,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 15,
+              "intrusions": 3,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        }
+      },
+      "combined": {
+        "negative": {
+          "observations": 45,
+          "variants": {
+            "baseline": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 1,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 1,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "autonomous_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 14,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 14,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 14,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 14,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 14,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 14,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        },
+        "hybrid_human_agent_intrusion": {
+          "observations": 15,
+          "variants": {
+            "baseline": {
+              "alerts": 15,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "no_fallback": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 15,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_repeated": {
+              "alerts": 15,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "review_multi_target": {
+              "alerts": 15,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 0,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "repeated": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 15,
+              "intrusions_lost_vs_baseline": 0
+            },
+            "multi_target": {
+              "alerts": 0,
+              "intrusions": 0,
+              "alerts_lost_vs_baseline": 15,
+              "intrusions_lost_vs_baseline": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

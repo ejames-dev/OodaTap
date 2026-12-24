@@ -67,14 +67,14 @@ def count(rows):
     }
 
 
-def public(root: Path):
+def monday_events(root: Path):
     reference = json.loads(REFERENCE.read_text())["primary"]
     if (
         not (root / "ssl.log").is_file()
         or hashlib.sha256(POLICY.read_bytes()).hexdigest() != reference["policy_sha256"]
     ):
         raise ValueError("Missing SSL data or different policy")
-    engine, alternate = engines()
+    engine, _ = engines()
     events = read_zeek_logs(root / "conn.log", policy=engine.policy)
     selected = [e for e in events if e.src_ip in INSIDERS]
     if (
@@ -83,6 +83,13 @@ def public(root: Path):
         or {e.src_ip for e in selected} != INSIDERS
     ):
         raise ValueError("Monday coverage mismatch")
+    return selected
+
+
+def public(root: Path):
+    reference = json.loads(REFERENCE.read_text())["primary"]
+    selected = monday_events(root)
+    engine, alternate = engines()
     results = {}
     for seconds in WINDOWS:
         rows = []
@@ -123,9 +130,7 @@ def sensor(source, root):
     )
 
 
-def synthetic(adapter):
-    engine, alternate = engines()
-    rows = defaultdict(lambda: defaultdict(list))
+def synthetic_inputs(adapter, engine):
     for index, category in enumerate(SCENARIO_CLASSES):
         for offset in range(15):
             sc = generate_scenario(category, seed=100 + 100 * index + offset, policy=engine.policy)
@@ -139,11 +144,15 @@ def synthetic(adapter):
                     events = read_pcap(source, policy=engine.policy)
                 else:
                     raise ValueError("Invalid adapter")
-            for seconds in (0, *WINDOWS):
-                group = category if sc.expected_alert else "negative"
-                rows[seconds][group].append(
-                    trace(events, sc.primary_host, seconds, engine, alternate, adapter)
-                )
+            yield category if sc.expected_alert else "negative", sc.primary_host, events
+
+
+def synthetic(adapter):
+    engine, alternate = engines()
+    rows = defaultdict(lambda: defaultdict(list))
+    for group, primary, events in synthetic_inputs(adapter, engine):
+        for seconds in (0, *WINDOWS):
+            rows[seconds][group].append(trace(events, primary, seconds, engine, alternate, adapter))
     return {
         seconds: {
             group: {"traces": len(samples), "variants": count(samples)}
