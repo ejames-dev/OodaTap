@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- [CICIDS2017 Monday replay](docs/cic-monday.md) with aggregate false-alert results and a connection-only control.
 - Development-only [control ledger evaluation](docs/independent-study.md#development-control-ledger-v1) with per-adapter handoff timing, direction and clock exclusions.
 - Proposed [independent study protocol](docs/independent-study.md) and manifest-only enterprise study preflight.
 - `oodatap validate` for versioned local manifests, separate development and held-out groups, paired adapters, workload breakdowns and aggregate false-alert rates when monitored time is known.

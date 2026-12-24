@@ -191,6 +191,7 @@ The versions below are proposed milestones, not release commitments. The project
 
 - [x] Add a [local validation harness](docs/validation.md) with a versioned manifest, explicit split selection, paired adapter inputs, and aggregate binary metrics. The bundled fixture is synthetic, not independent validation.
 - [x] Add a versioned [IoT-23 background pilot](docs/iot23-pilot.md). Two development captures yielded one suspicious-loop false alert in 25 source-IP sessions. The third capture remains held out.
+- [x] Replay [CICIDS2017 Monday](docs/cic-monday.md) via Zeek: 135 false alerts including seven intrusion verdicts in 1,120 active five-minute host-windows. Public-lab background only.
 - [x] Exercise five [controlled enterprise workloads](docs/enterprise-lab.md) with a local model, package builds, administration, CI/CD and developer tools. These are scripted development sessions, not employee telemetry.
 - [ ] Build a versioned, privacy-preserving [independent corpus](docs/independent-study.md) of consented developer-agent sessions, routine administration, CI/CD, background traffic, and independently labeled authorized lab captures.
 - [x] Complete a [paired development replay](docs/adapter-study.md) across PCAP, PCAPNG, JSONL, Zeek, and Suricata. The public holdout remains unscored.

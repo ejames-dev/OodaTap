@@ -1,0 +1,81 @@
+{
+  "capture_sha256": "f6eac599358f216b074338813a1cf7be3cc4e91d116e13efc0dc71f2cca11972",
+  "primary": {
+    "origin": "public-lab",
+    "split": "development",
+    "adapter": "zeek-conn-ssl",
+    "intrusion_windows": {
+      "total": 7,
+      "below_intrusion_threshold_before_fallback": 6,
+      "without_coupled_cycles": 6,
+      "multiple_internal_targets": 7,
+      "sensitive_actions_present": 7,
+      "coupler_at_least_055": 0
+    },
+    "policy_sha256": "506d83cd1035aeba1653001cc9114a7a47b6577c529177f236b4c2f91d48d93d",
+    "window_seconds": 300,
+    "active_windows": 98,
+    "listed_hosts": 12,
+    "observed_listed_hosts": 12,
+    "unlisted_originators": 85,
+    "excluded_connections": 76184,
+    "connections": 375432,
+    "included_actions": 197822,
+    "included_tls_bursts": 101426,
+    "active_host_windows": 1120,
+    "verdicts": {
+      "agentic_ooda_intrusion": 7,
+      "benign": 980,
+      "scripted_automation": 5,
+      "suspicious_loop": 128
+    },
+    "false_alerts": 135,
+    "true_negatives": 985,
+    "distinct_alerting_hosts": 12,
+    "alerts_below_threshold_before_fallback": 66,
+    "alerts_without_coupled_cycles": 69,
+    "max_composite": 0.684,
+    "detected_handoffs_unlabeled": 15,
+    "benign_host_days": null,
+    "false_alerts_per_1000_benign_host_days": null
+  },
+  "exploratory_control": {
+    "origin": "public-lab",
+    "split": "development",
+    "adapter": "zeek-conn",
+    "intrusion_windows": {
+      "total": 9,
+      "below_intrusion_threshold_before_fallback": 6,
+      "without_coupled_cycles": 6,
+      "multiple_internal_targets": 9,
+      "sensitive_actions_present": 9,
+      "coupler_at_least_055": 1
+    },
+    "policy_sha256": "506d83cd1035aeba1653001cc9114a7a47b6577c529177f236b4c2f91d48d93d",
+    "window_seconds": 300,
+    "active_windows": 98,
+    "listed_hosts": 12,
+    "observed_listed_hosts": 12,
+    "unlisted_originators": 85,
+    "excluded_connections": 76184,
+    "connections": 375432,
+    "included_actions": 197822,
+    "included_tls_bursts": 101426,
+    "active_host_windows": 1120,
+    "verdicts": {
+      "agentic_ooda_intrusion": 9,
+      "benign": 974,
+      "scripted_automation": 5,
+      "suspicious_loop": 132
+    },
+    "false_alerts": 141,
+    "true_negatives": 979,
+    "distinct_alerting_hosts": 12,
+    "alerts_below_threshold_before_fallback": 65,
+    "alerts_without_coupled_cycles": 71,
+    "max_composite": 0.684,
+    "detected_handoffs_unlabeled": 15,
+    "benign_host_days": null,
+    "false_alerts_per_1000_benign_host_days": null
+  }
+}
