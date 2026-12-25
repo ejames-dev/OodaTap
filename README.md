@@ -78,8 +78,8 @@ uv run oodatap analyze examples/sample_traces/hybrid_intrusion.pcap \
 # See benign developer coding-agent false-positive suppression in action
 uv run oodatap analyze examples/sample_traces/benign_dev_agent.pcap
 
-# Analyze a Zeek conn.log
-uv run oodatap analyze examples/sample_traces/zeek_sample_conn.log
+# Inspect fallback and evidence gaps in a Zeek conn.log
+uv run oodatap analyze examples/sample_traces/zeek_sample_conn.log --annotate-evidence
 
 # Run the reproducible 5-class benchmark harness
 uv run oodatap benchmark --seeds 15
@@ -89,7 +89,7 @@ uv run oodatap benchmark --seeds 15
 
 | Command | Purpose |
 | :--- | :--- |
-| `oodatap analyze <file>` | Auto-detect `.pcap`, `.pcapng`, Zeek, Suricata EVE, or JSONL; score hosts; emit optional `--html` timeline & `--ecs-out` SIEM alerts (`--fail-on-alert` exits `2` on alerts). |
+| `oodatap analyze <file>` | Auto-detect `.pcap`, `.pcapng`, Zeek, Suricata EVE, or JSONL; score hosts; explain [evidence gaps](docs/evidence-annotations.md) with `--annotate-evidence`; emit optional `--html` timeline & `--ecs-out` SIEM alerts (`--fail-on-alert` exits `2` on alerts). |
 | `oodatap ingest <file> -o <out.jsonl>` | Normalize raw network telemetry into OodaTap's canonical burst/action JSONL contract. |
 | `oodatap benchmark -n 15` | Evaluate Precision, Recall, F1, Benign Dev-Agent FPR, and Handoff Recall across 5 labeled traffic classes. |
 | `oodatap prepare-iot23 <folder>` | Development branch: prepare the [public benign background pilot](docs/iot23-pilot.md) from three local Zeek files. |

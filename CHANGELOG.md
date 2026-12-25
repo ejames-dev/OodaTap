@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Opt-in [evidence annotations](docs/evidence-annotations.md) for CLI, HTML and ECS reports, explaining fallback dependence and visibility gaps without changing decisions.
 - [Synthetic evidence stress checks](docs/evidence-stress.md) and a separate development-only comparison for approved lab manifests.
 - [Evidence-aware fallback study](docs/evidence-study.md) with paired alert and severity controls. No production changes.
 - [Development comparison](docs/fallback-study.md) of fallback, coupled-cycle requirements and window length on public-lab and synthetic data. The production policy is unchanged.

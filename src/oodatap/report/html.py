@@ -8,6 +8,7 @@ from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+from oodatap.report.annotations import EvidenceNotes
 from oodatap.report.ecs import host_verdict_to_ecs
 from oodatap.schemas import AnalysisReport, HostVerdict, VerdictLevel
 
@@ -82,7 +83,7 @@ def _chart_payload(hv: HostVerdict) -> tuple[float, dict[str, Any]]:
     return t0, payload
 
 
-def render_html_report(report: AnalysisReport) -> str:
+def render_html_report(report: AnalysisReport, *, annotations: EvidenceNotes | None = None) -> str:
     """Render an offline-ready interactive HTML timeline report."""
     template = _JINJA_ENV.get_template("timeline.html.j2")
     host_items: list[dict[str, Any]] = []
@@ -91,10 +92,12 @@ def render_html_report(report: AnalysisReport) -> str:
     for hv in report.host_verdicts:
         t0, chart = _chart_payload(hv)
         charts.append(chart)
-        ecs_doc = host_verdict_to_ecs(hv, report.source_path)
+        note = annotations[hv.host_ip] if annotations is not None else None
+        ecs_doc = host_verdict_to_ecs(hv, report.source_path, note=note)
         host_items.append(
             {
                 "verdict": hv,
+                "note": note,
                 "t0": t0,
                 "badge_class": _BADGE_CLASS.get(hv.verdict, "badge-ok"),
                 "ecs_json": json.dumps(ecs_doc, indent=2),
@@ -108,9 +111,11 @@ def render_html_report(report: AnalysisReport) -> str:
     )
 
 
-def write_html_report(report: AnalysisReport, path: Path | str) -> Path:
+def write_html_report(
+    report: AnalysisReport, path: Path | str, *, annotations: EvidenceNotes | None = None
+) -> Path:
     """Write the rendered HTML timeline report to disk."""
     out_path = Path(path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(render_html_report(report), encoding="utf-8")
+    out_path.write_text(render_html_report(report, annotations=annotations), encoding="utf-8")
     return out_path

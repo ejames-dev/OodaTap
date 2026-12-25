@@ -23,6 +23,7 @@ from oodatap.detectors.engine import OodaTapEngine
 from oodatap.ingest.base import load_events
 from oodatap.ingest.jsonl import write_jsonl
 from oodatap.policy import load_policy
+from oodatap.report.annotations import annotate_evidence
 from oodatap.report.ecs import write_ecs_jsonl
 from oodatap.report.html import write_html_report
 from oodatap.schemas import VerdictLevel
@@ -63,6 +64,11 @@ def analyze(
     include_benign_ecs: bool = typer.Option(
         False, "--include-benign-ecs", help="Include benign hosts in ECS output."
     ),
+    show_evidence: bool = typer.Option(
+        False,
+        "--annotate-evidence",
+        help="Explain fallback and evidence gaps in CLI, HTML and ECS without changing alerts.",
+    ),
     fail_on_alert: bool = typer.Option(
         False, "--fail-on-alert", help="Exit with code 2 if any host triggers an intrusion alert."
     ),
@@ -73,6 +79,7 @@ def analyze(
     engine = OodaTapEngine(policy=cfg)
     report = engine.analyze_events(events, source_path=str(source), adapter=adapter)
 
+    annotations = annotate_evidence(report, cfg) if show_evidence else None
     table = Table(title=f"OodaTap Analysis — {source.name} ({adapter}, {len(events)} events)")
     table.add_column("Host IP", style="bold")
     table.add_column("Verdict")
@@ -103,13 +110,19 @@ def analyze(
         console.print(f"  [dim]•[/dim] {hv.summary}")
         quality = ", ".join(f"{k.replace('_', ' ')}: {v}" for k, v in hv.evidence_quality.items())
         console.print(f"    Evidence quality — {quality}")
+        if annotations is not None:
+            console.print("    Evidence context (informational only):")
+            for line in annotations[hv.host_ip].explanations:
+                console.print(f"      {line}", markup=False)
 
     if html_out is not None:
-        written_html = write_html_report(report, html_out)
+        written_html = write_html_report(report, html_out, annotations=annotations)
         console.print(f"[green]Wrote HTML timeline report:[/green] {written_html}")
 
     if ecs_out is not None:
-        written_ecs = write_ecs_jsonl(report, ecs_out, include_benign=include_benign_ecs)
+        written_ecs = write_ecs_jsonl(
+            report, ecs_out, include_benign=include_benign_ecs, annotations=annotations
+        )
         console.print(f"[green]Wrote ECS JSONL alerts:[/green] {written_ecs}")
 
     if fail_on_alert and report.alerting_hosts:

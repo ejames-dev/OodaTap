@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from oodatap.report.annotations import EvidenceNote, EvidenceNotes
 from oodatap.schemas import AnalysisReport, HostVerdict, VerdictLevel
 
 _SEVERITY_MAP: dict[VerdictLevel, int] = {
@@ -19,7 +20,9 @@ _SEVERITY_MAP: dict[VerdictLevel, int] = {
 }
 
 
-def host_verdict_to_ecs(hv: HostVerdict, source_path: str) -> dict[str, Any]:
+def host_verdict_to_ecs(
+    hv: HostVerdict, source_path: str, *, note: EvidenceNote | None = None
+) -> dict[str, Any]:
     """Convert a HostVerdict into an ECS-compatible security alert document."""
     first_ts = None
     if hv.tls_bursts or hv.actions:
@@ -67,6 +70,7 @@ def host_verdict_to_ecs(hv: HostVerdict, source_path: str) -> dict[str, Any]:
                 "kinematics": hv.scores.kinematics.score,
             },
             "evidence_quality": hv.evidence_quality,
+            **({"evidence_annotation": note.model_dump(mode="json")} if note is not None else {}),
             "evidence": {
                 "kendall_tau": hv.scores.sawtooth.kendall_tau,
                 "compaction_cliffs": len(hv.scores.sawtooth.compaction_cliffs),
@@ -83,21 +87,32 @@ def host_verdict_to_ecs(hv: HostVerdict, source_path: str) -> dict[str, Any]:
 def report_to_ecs_alerts(
     report: AnalysisReport,
     include_benign: bool = False,
+    *,
+    annotations: EvidenceNotes | None = None,
 ) -> list[dict[str, Any]]:
     """Serialize all alerting (or all) host verdicts in a report to ECS dicts."""
     verdicts = report.host_verdicts if include_benign else report.alerting_hosts
-    return [host_verdict_to_ecs(hv, report.source_path) for hv in verdicts]
+    return [
+        host_verdict_to_ecs(
+            hv,
+            report.source_path,
+            note=annotations[hv.host_ip] if annotations is not None else None,
+        )
+        for hv in verdicts
+    ]
 
 
 def write_ecs_jsonl(
     report: AnalysisReport,
     path: Path | str,
     include_benign: bool = False,
+    *,
+    annotations: EvidenceNotes | None = None,
 ) -> Path:
     """Write ECS alerts as JSONL ready for Elastic / Splunk / SIEM ingestion."""
     out_path = Path(path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    alerts = report_to_ecs_alerts(report, include_benign=include_benign)
+    alerts = report_to_ecs_alerts(report, include_benign=include_benign, annotations=annotations)
     with out_path.open("w", encoding="utf-8") as fh:
         for alert in alerts:
             fh.write(json.dumps(alert) + "\n")
