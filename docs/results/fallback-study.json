@@ -1,0 +1,810 @@
+{
+  "public_lab_zeek": {
+    "300": {
+      "active_windows": 98,
+      "active_host_windows": 1120,
+      "variants": {
+        "baseline": {
+          "alerts": 135,
+          "intrusions": 7
+        },
+        "baseline_intrusion_cycle": {
+          "alerts": 135,
+          "intrusions": 1
+        },
+        "baseline_alert_cycle": {
+          "alerts": 66,
+          "intrusions": 1
+        },
+        "no_fallback": {
+          "alerts": 69,
+          "intrusions": 1
+        },
+        "no_fallback_intrusion_cycle": {
+          "alerts": 69,
+          "intrusions": 1
+        },
+        "no_fallback_alert_cycle": {
+          "alerts": 65,
+          "intrusions": 1
+        }
+      }
+    },
+    "900": {
+      "active_windows": 34,
+      "active_host_windows": 389,
+      "variants": {
+        "baseline": {
+          "alerts": 79,
+          "intrusions": 7
+        },
+        "baseline_intrusion_cycle": {
+          "alerts": 79,
+          "intrusions": 2
+        },
+        "baseline_alert_cycle": {
+          "alerts": 55,
+          "intrusions": 2
+        },
+        "no_fallback": {
+          "alerts": 65,
+          "intrusions": 2
+        },
+        "no_fallback_intrusion_cycle": {
+          "alerts": 65,
+          "intrusions": 2
+        },
+        "no_fallback_alert_cycle": {
+          "alerts": 54,
+          "intrusions": 2
+        }
+      }
+    },
+    "1800": {
+      "active_windows": 18,
+      "active_host_windows": 204,
+      "variants": {
+        "baseline": {
+          "alerts": 52,
+          "intrusions": 5
+        },
+        "baseline_intrusion_cycle": {
+          "alerts": 52,
+          "intrusions": 3
+        },
+        "baseline_alert_cycle": {
+          "alerts": 41,
+          "intrusions": 3
+        },
+        "no_fallback": {
+          "alerts": 48,
+          "intrusions": 3
+        },
+        "no_fallback_intrusion_cycle": {
+          "alerts": 48,
+          "intrusions": 3
+        },
+        "no_fallback_alert_cycle": {
+          "alerts": 41,
+          "intrusions": 3
+        }
+      }
+    }
+  },
+  "synthetic_zeek": {
+    "0": {
+      "negative": {
+        "traces": 45,
+        "variants": {
+          "baseline": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      }
+    },
+    "300": {
+      "negative": {
+        "traces": 45,
+        "variants": {
+          "baseline": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      }
+    },
+    "900": {
+      "negative": {
+        "traces": 45,
+        "variants": {
+          "baseline": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      }
+    },
+    "1800": {
+      "negative": {
+        "traces": 45,
+        "variants": {
+          "baseline": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      }
+    }
+  },
+  "synthetic_pcap": {
+    "0": {
+      "negative": {
+        "traces": 45,
+        "variants": {
+          "baseline": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      }
+    },
+    "300": {
+      "negative": {
+        "traces": 45,
+        "variants": {
+          "baseline": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      }
+    },
+    "900": {
+      "negative": {
+        "traces": 45,
+        "variants": {
+          "baseline": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      }
+    },
+    "1800": {
+      "negative": {
+        "traces": 45,
+        "variants": {
+          "baseline": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "baseline_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "baseline_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_intrusion_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback_alert_cycle": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      }
+    }
+  }
+}

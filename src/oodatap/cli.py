@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from math import isfinite
 from pathlib import Path
 
@@ -9,15 +10,20 @@ import typer
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
+from yaml import YAMLError
 
 from oodatap import __version__
+from oodatap.benchmark.ablation import run_ablation
 from oodatap.benchmark.evaluate import run_benchmark
 from oodatap.benchmark.generator import generate_corpus
+from oodatap.benchmark.iot23 import REVISION, prepare_iot23
 from oodatap.benchmark.performance import run_performance
+from oodatap.benchmark.validation import CorpusError, run_validation
 from oodatap.detectors.engine import OodaTapEngine
 from oodatap.ingest.base import load_events
 from oodatap.ingest.jsonl import write_jsonl
 from oodatap.policy import load_policy
+from oodatap.report.annotations import annotate_evidence
 from oodatap.report.ecs import write_ecs_jsonl
 from oodatap.report.html import write_html_report
 from oodatap.schemas import VerdictLevel
@@ -58,6 +64,11 @@ def analyze(
     include_benign_ecs: bool = typer.Option(
         False, "--include-benign-ecs", help="Include benign hosts in ECS output."
     ),
+    show_evidence: bool = typer.Option(
+        False,
+        "--annotate-evidence",
+        help="Explain fallback and evidence gaps in CLI, HTML and ECS without changing alerts.",
+    ),
     fail_on_alert: bool = typer.Option(
         False, "--fail-on-alert", help="Exit with code 2 if any host triggers an intrusion alert."
     ),
@@ -68,6 +79,7 @@ def analyze(
     engine = OodaTapEngine(policy=cfg)
     report = engine.analyze_events(events, source_path=str(source), adapter=adapter)
 
+    annotations = annotate_evidence(report, cfg) if show_evidence else None
     table = Table(title=f"OodaTap Analysis — {source.name} ({adapter}, {len(events)} events)")
     table.add_column("Host IP", style="bold")
     table.add_column("Verdict")
@@ -98,13 +110,19 @@ def analyze(
         console.print(f"  [dim]•[/dim] {hv.summary}")
         quality = ", ".join(f"{k.replace('_', ' ')}: {v}" for k, v in hv.evidence_quality.items())
         console.print(f"    Evidence quality — {quality}")
+        if annotations is not None:
+            console.print("    Evidence context (informational only):")
+            for line in annotations[hv.host_ip].explanations:
+                console.print(f"      {line}", markup=False)
 
     if html_out is not None:
-        written_html = write_html_report(report, html_out)
+        written_html = write_html_report(report, html_out, annotations=annotations)
         console.print(f"[green]Wrote HTML timeline report:[/green] {written_html}")
 
     if ecs_out is not None:
-        written_ecs = write_ecs_jsonl(report, ecs_out, include_benign=include_benign_ecs)
+        written_ecs = write_ecs_jsonl(
+            report, ecs_out, include_benign=include_benign_ecs, annotations=annotations
+        )
         console.print(f"[green]Wrote ECS JSONL alerts:[/green] {written_ecs}")
 
     if fail_on_alert and report.alerting_hosts:
@@ -210,6 +228,82 @@ def benchmark(
             f"{stats['mean_kinematics']:.2f}",
         )
     console.print(table)
+
+
+@app.command("prepare-iot23")
+def prepare_iot23_cmd(
+    source: Path = typer.Argument(..., help="Local folder with pinned benign 4.log, 5.log, 7.log."),
+    output: Path = typer.Option(Path("validation-data") / REVISION, "--out", "-o"),
+) -> None:
+    """Prepare the public IoT-23 benign pilot offline, without running detection."""
+    try:
+        manifest = prepare_iot23(source, output)
+    except CorpusError as exc:
+        raise typer.BadParameter(str(exc)) from None
+    except OSError:
+        raise typer.BadParameter("Check the three source files and output permissions.") from None
+    typer.echo(f"Prepared {REVISION}: {len(manifest.sessions)} sessions. No verdicts computed.")
+
+
+@contextmanager
+def _evaluation_policy(policy: Path | None):
+    try:
+        if policy is not None and not policy.is_file():
+            raise CorpusError("Missing policy file")
+        yield load_policy(policy)
+    except CorpusError as exc:
+        raise typer.BadParameter(str(exc)) from None
+    except (OSError, ValueError, YAMLError):
+        # Pydantic validation errors and parser exceptions can contain private records.
+        raise typer.BadParameter(
+            "Check manifest fields, split, policy, source files and exact host coverage. "
+            "Private input details omitted."
+        ) from None
+
+
+def _emit_aggregate(payload: str, output: Path | None) -> None:
+    if output is not None:
+        try:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            with output.open("x", encoding="utf-8") as stream:
+                stream.write(payload + "\n")
+        except OSError:
+            raise typer.BadParameter("Choose a new, writable output file.") from None
+    typer.echo(payload)
+
+
+@app.command()
+def ablate(
+    manifest: Path | None = typer.Argument(
+        None, help="Development manifest; omit for synthetic suite."
+    ),
+    seeds: int | None = typer.Option(
+        None, "--seeds", min=1, max=50, help="Synthetic seeds per class (default 15)."
+    ),
+    policy: Path | None = typer.Option(None, "--policy", "-p"),
+    output: Path | None = typer.Option(None, "--out", "-o", help="New aggregate JSON file."),
+) -> None:
+    """Compare baseline with four single-component removals. Never score held-out sessions."""
+    if manifest is not None and seeds is not None:
+        raise typer.BadParameter("--seeds only applies to the synthetic suite")
+    with _evaluation_policy(policy) as cfg:
+        result = run_ablation(manifest, seeds=seeds or 15, policy=cfg)
+    _emit_aggregate(result.model_dump_json(indent=2), output)
+
+
+@app.command()
+def validate(
+    manifest: Path = typer.Argument(..., help="Local versioned validation manifest."),
+    held_out: bool = typer.Option(False, "--held-out", help="Evaluate only the held-out split."),
+    policy: Path | None = typer.Option(None, "--policy", "-p"),
+    output: Path | None = typer.Option(None, "--out", "-o", help="New aggregate JSON file."),
+) -> None:
+    """Evaluate labeled telemetry files; print aggregate results without host identifiers."""
+    with _evaluation_policy(policy) as cfg:
+        result = run_validation(
+            manifest, split="held-out" if held_out else "development", policy=cfg
+        )
+    _emit_aggregate(result.model_dump_json(indent=2), output)
 
 
 @app.command()

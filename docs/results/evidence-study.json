@@ -1,0 +1,910 @@
+{
+  "public_lab_zeek": {
+    "300": {
+      "active_host_windows": 1120,
+      "audit": {
+        "fallback_dependent": 66,
+        "estimated": 65,
+        "confidence_ge_080": 6,
+        "review_multi_target": 48,
+        "review_confidence_ge_080": 4,
+        "cycle_present": 1
+      },
+      "variants": {
+        "baseline": {
+          "alerts": 135,
+          "intrusions": 7
+        },
+        "no_fallback": {
+          "alerts": 69,
+          "intrusions": 1
+        },
+        "review_repeated": {
+          "alerts": 135,
+          "intrusions": 7
+        },
+        "review_multi_target": {
+          "alerts": 135,
+          "intrusions": 3
+        },
+        "repeated": {
+          "alerts": 114,
+          "intrusions": 7
+        },
+        "multi_target": {
+          "alerts": 87,
+          "intrusions": 3
+        }
+      }
+    },
+    "900": {
+      "active_host_windows": 389,
+      "audit": {
+        "fallback_dependent": 14,
+        "estimated": 13,
+        "confidence_ge_080": 5,
+        "review_multi_target": 5,
+        "review_confidence_ge_080": 2,
+        "cycle_present": 1
+      },
+      "variants": {
+        "baseline": {
+          "alerts": 79,
+          "intrusions": 7
+        },
+        "no_fallback": {
+          "alerts": 65,
+          "intrusions": 2
+        },
+        "review_repeated": {
+          "alerts": 79,
+          "intrusions": 7
+        },
+        "review_multi_target": {
+          "alerts": 79,
+          "intrusions": 5
+        },
+        "repeated": {
+          "alerts": 78,
+          "intrusions": 7
+        },
+        "multi_target": {
+          "alerts": 74,
+          "intrusions": 5
+        }
+      }
+    },
+    "1800": {
+      "active_host_windows": 204,
+      "audit": {
+        "fallback_dependent": 4,
+        "estimated": 4,
+        "confidence_ge_080": 2,
+        "review_multi_target": 2,
+        "review_confidence_ge_080": 1
+      },
+      "variants": {
+        "baseline": {
+          "alerts": 52,
+          "intrusions": 5
+        },
+        "no_fallback": {
+          "alerts": 48,
+          "intrusions": 3
+        },
+        "review_repeated": {
+          "alerts": 52,
+          "intrusions": 5
+        },
+        "review_multi_target": {
+          "alerts": 52,
+          "intrusions": 4
+        },
+        "repeated": {
+          "alerts": 52,
+          "intrusions": 5
+        },
+        "multi_target": {
+          "alerts": 50,
+          "intrusions": 4
+        }
+      }
+    }
+  },
+  "synthetic_zeek": {
+    "0": {
+      "negative": {
+        "traces": 45,
+        "window_audit": {
+          "fallback_dependent": 1,
+          "unavailable": 1,
+          "confidence_ge_080": 0,
+          "review_multi_target": 1,
+          "review_confidence_ge_080": 0
+        },
+        "variants": {
+          "baseline": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "review_multi_target": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "repeated": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "multi_target": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {
+          "fallback_dependent": 15,
+          "estimated": 15,
+          "confidence_ge_080": 15
+        },
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {
+          "fallback_dependent": 15,
+          "estimated": 15,
+          "confidence_ge_080": 3
+        },
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 3
+          }
+        }
+      }
+    },
+    "300": {
+      "negative": {
+        "traces": 45,
+        "window_audit": {
+          "fallback_dependent": 1,
+          "unavailable": 1,
+          "confidence_ge_080": 0,
+          "review_multi_target": 1,
+          "review_confidence_ge_080": 0
+        },
+        "variants": {
+          "baseline": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "review_multi_target": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "repeated": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "multi_target": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {
+          "fallback_dependent": 15,
+          "estimated": 15,
+          "confidence_ge_080": 15
+        },
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {
+          "fallback_dependent": 16,
+          "estimated": 16,
+          "confidence_ge_080": 15
+        },
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      }
+    },
+    "900": {
+      "negative": {
+        "traces": 45,
+        "window_audit": {
+          "fallback_dependent": 1,
+          "unavailable": 1,
+          "confidence_ge_080": 0,
+          "review_multi_target": 1,
+          "review_confidence_ge_080": 0
+        },
+        "variants": {
+          "baseline": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "review_multi_target": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "repeated": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "multi_target": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {
+          "fallback_dependent": 15,
+          "estimated": 15,
+          "confidence_ge_080": 15
+        },
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {
+          "fallback_dependent": 15,
+          "estimated": 15,
+          "confidence_ge_080": 3
+        },
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 3
+          }
+        }
+      }
+    },
+    "1800": {
+      "negative": {
+        "traces": 45,
+        "window_audit": {
+          "fallback_dependent": 1,
+          "unavailable": 1,
+          "confidence_ge_080": 0,
+          "review_multi_target": 1,
+          "review_confidence_ge_080": 0
+        },
+        "variants": {
+          "baseline": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "review_multi_target": {
+            "alerts": 1,
+            "intrusions": 0
+          },
+          "repeated": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "multi_target": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {
+          "fallback_dependent": 15,
+          "estimated": 15,
+          "confidence_ge_080": 15
+        },
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {
+          "fallback_dependent": 15,
+          "estimated": 15,
+          "confidence_ge_080": 3
+        },
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 3
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 3
+          }
+        }
+      }
+    }
+  },
+  "synthetic_pcap": {
+    "0": {
+      "negative": {
+        "traces": 45,
+        "window_audit": {},
+        "variants": {
+          "baseline": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_multi_target": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "repeated": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "multi_target": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {},
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {},
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      }
+    },
+    "300": {
+      "negative": {
+        "traces": 45,
+        "window_audit": {},
+        "variants": {
+          "baseline": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_multi_target": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "repeated": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "multi_target": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {},
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {},
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      }
+    },
+    "900": {
+      "negative": {
+        "traces": 45,
+        "window_audit": {},
+        "variants": {
+          "baseline": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_multi_target": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "repeated": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "multi_target": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {},
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {},
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      }
+    },
+    "1800": {
+      "negative": {
+        "traces": 45,
+        "window_audit": {},
+        "variants": {
+          "baseline": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "no_fallback": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_repeated": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "review_multi_target": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "repeated": {
+            "alerts": 0,
+            "intrusions": 0
+          },
+          "multi_target": {
+            "alerts": 0,
+            "intrusions": 0
+          }
+        }
+      },
+      "autonomous_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {},
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      },
+      "hybrid_human_agent_intrusion": {
+        "traces": 15,
+        "window_audit": {},
+        "variants": {
+          "baseline": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "no_fallback": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "review_multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "repeated": {
+            "alerts": 15,
+            "intrusions": 15
+          },
+          "multi_target": {
+            "alerts": 15,
+            "intrusions": 15
+          }
+        }
+      }
+    }
+  }
+}

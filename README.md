@@ -78,8 +78,8 @@ uv run oodatap analyze examples/sample_traces/hybrid_intrusion.pcap \
 # See benign developer coding-agent false-positive suppression in action
 uv run oodatap analyze examples/sample_traces/benign_dev_agent.pcap
 
-# Analyze a Zeek conn.log
-uv run oodatap analyze examples/sample_traces/zeek_sample_conn.log
+# Inspect fallback and evidence gaps in a Zeek conn.log
+uv run oodatap analyze examples/sample_traces/zeek_sample_conn.log --annotate-evidence
 
 # Run the reproducible 5-class benchmark harness
 uv run oodatap benchmark --seeds 15
@@ -89,9 +89,12 @@ uv run oodatap benchmark --seeds 15
 
 | Command | Purpose |
 | :--- | :--- |
-| `oodatap analyze <file>` | Auto-detect `.pcap`, `.pcapng`, Zeek, Suricata EVE, or JSONL; score hosts; emit optional `--html` timeline & `--ecs-out` SIEM alerts (`--fail-on-alert` exits `2` on alerts). |
+| `oodatap analyze <file>` | Auto-detect `.pcap`, `.pcapng`, Zeek, Suricata EVE, or JSONL; score hosts; explain [evidence gaps](docs/evidence-annotations.md) with `--annotate-evidence`; emit optional `--html` timeline & `--ecs-out` SIEM alerts (`--fail-on-alert` exits `2` on alerts). |
 | `oodatap ingest <file> -o <out.jsonl>` | Normalize raw network telemetry into OodaTap's canonical burst/action JSONL contract. |
 | `oodatap benchmark -n 15` | Evaluate Precision, Recall, F1, Benign Dev-Agent FPR, and Handoff Recall across 5 labeled traffic classes. |
+| `oodatap prepare-iot23 <folder>` | Development branch: prepare the [public benign background pilot](docs/iot23-pilot.md) from three local Zeek files. |
+| `oodatap ablate [manifest]` | Compare four [single-component removals](docs/ablation.md) on development sessions or the synthetic suite. |
+| `oodatap validate examples/validation.json` | Development branch: score labeled files by adapter. See the [validation guide](docs/validation.md). |
 | `oodatap performance --out out/performance.json` | Measure PCAPNG ingestion and analysis time, throughput, and peak Python allocations. |
 | `oodatap generate-corpus -o corpus/` | Generate labeled JSONL + Wireshark-openable binary `.pcap` traces on disk. |
 
@@ -184,11 +187,21 @@ The versions below are proposed milestones, not release commitments. The project
 - [x] Measure processing time and peak memory on reproducible workloads.
 - [x] Score individual handoffs against labeled times and directions, including missed and extra transitions.
 
-### v0.2.0 — Independent validation
+### v0.2.0 — Independent validation (in progress)
 
-- [ ] Build a versioned, privacy-preserving corpus of consented developer-agent sessions, routine administration, CI/CD, background traffic, and independently labeled authorized lab captures.
-- [ ] Reserve held-out sessions for evaluation. Compare capture, Zeek, and Suricata results on the same workloads where possible.
-- [ ] Report precision, recall, confusion matrices, false alerts per 1,000 monitored host-days, and handoff timing error. Measure how results change when each detector is removed.
+- [x] Add a [local validation harness](docs/validation.md) with a versioned manifest, explicit split selection, paired adapter inputs, and aggregate binary metrics. The bundled fixture is synthetic, not independent validation.
+- [x] Add a versioned [IoT-23 background pilot](docs/iot23-pilot.md). Two development captures yielded one suspicious-loop false alert in 25 source-IP sessions. The third capture remains held out.
+- [x] Replay [CICIDS2017 Monday](docs/cic-monday.md) via Zeek: 135 false alerts including seven intrusion verdicts in 1,120 active five-minute host-windows. Public-lab background only.
+- [x] Exercise five [controlled enterprise workloads](docs/enterprise-lab.md) with a local model, package builds, administration, CI/CD and developer tools. These are scripted development sessions, not employee telemetry.
+- [ ] Build a versioned, privacy-preserving [independent corpus](docs/independent-study.md) of consented developer-agent sessions, routine administration, CI/CD, background traffic, and independently labeled authorized lab captures.
+- [x] Complete a [paired development replay](docs/adapter-study.md) across PCAP, PCAPNG, JSONL, Zeek, and Suricata. The public holdout remains unscored.
+- [x] Add a [development handoff evaluator](docs/independent-study.md#development-control-ledger-v1) for independent control records. Lab evidence is still pending.
+- [ ] Reserve independent enterprise groups and freeze the policy and evaluation plan before held-out scoring.
+- [x] Run [paired detector and developer-suppression ablations](docs/ablation.md) on the three development cohorts.
+- [x] Test [fallback and window sensitivity](docs/fallback-study.md). Removing fallback reduced five-minute public-lab false alerts but lost all 30 synthetic Zeek positives. No scoring changes adopted.
+- [x] Compare [evidence-aware fallback and confidence tiers](docs/evidence-study.md) in development. No probability calibration or production changes.
+- [x] Stress-test [single-target and incomplete observations](docs/evidence-stress.md). Synthetic regressions rule out automatic suppression or severity downgrades; independent lab results remain pending.
+- [ ] Report independent precision, recall, confusion matrices, false alerts per 1,000 monitored host-days, and handoff timing error.
 - [ ] Publish reproducible methods, policy settings, limitations, and results, including negative findings. Share data where consent permits.
 
 ### v0.3.0 — Continuous monitoring

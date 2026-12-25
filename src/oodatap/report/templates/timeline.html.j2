@@ -113,6 +113,12 @@
       {% endfor %}
     </p>
 
+    {% if item.note %}
+    <details open>
+      <summary>Evidence context (informational only)</summary>
+      <ul>{% for line in item.note.explanations %}<li>{{ line | e }}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
     <div class="kpis">
       <div class="kpi"><div class="kpi-label">Composite Score</div><div class="kpi-val">{{ "%.2f" | format(hv.scores.composite) }}</div></div>
       <div class="kpi"><div class="kpi-label">Sawtooth (N-S)</div><div class="kpi-val">{{ "%.2f" | format(hv.scores.sawtooth.score) }}</div></div>

@@ -12,9 +12,12 @@ from oodatap.policy import PolicyConfig, load_policy
 from oodatap.schemas import (
     ActionEvent,
     AnalysisReport,
+    CouplerEvidence,
     DetectorScores,
     DirectionClass,
     HostVerdict,
+    KinematicsEvidence,
+    SawtoothEvidence,
     TelemetryEvent,
     TlsBurstEvent,
     VerdictLevel,
@@ -62,6 +65,22 @@ class OodaTapEngine:
         coupler = analyze_coupling(classified_tls, classified_actions, policy=self.policy)
         kinematics = analyze_kinematics(classified_actions, policy=self.policy)
 
+        return self.decide_host(
+            host_ip, classified_tls, classified_actions, sawtooth, coupler, kinematics
+        )
+
+    def decide_host(
+        self,
+        host_ip: str,
+        classified_tls: list[TlsBurstEvent],
+        classified_actions: list[ActionEvent],
+        sawtooth: SawtoothEvidence,
+        coupler: CouplerEvidence,
+        kinematics: KinematicsEvidence,
+        *,
+        apply_dev_suppression: bool = True,
+    ) -> HostVerdict:
+        """Combine classified inputs and detector evidence; reusable for offline comparisons."""
         weights = self.policy.scoring.weights
         composite = (
             weights.sawtooth * sawtooth.score
@@ -106,8 +125,9 @@ class OodaTapEngine:
         )
 
         suppressed_dev = False
-        if is_dev_only_loop or (
-            is_approved_dev_host and composite >= self.policy.scoring.suspicious_threshold
+        if apply_dev_suppression and (
+            is_dev_only_loop
+            or (is_approved_dev_host and composite >= self.policy.scoring.suspicious_threshold)
         ):
             verdict = VerdictLevel.BENIGN_DEV_AGENT
             suppressed_dev = True
