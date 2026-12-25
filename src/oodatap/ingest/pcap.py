@@ -9,6 +9,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import BinaryIO
 
 from oodatap.policy import PolicyConfig
 from oodatap.schemas import ActionEvent, TelemetryEvent, TlsBurstEvent
@@ -40,7 +41,7 @@ TLS_CLIENT_HELLO = 0x01
 _IPV6_EXT_HEADERS = {0, 43, 44, 60}
 
 
-@dataclass
+@dataclass(slots=True)
 class _PacketRecord:
     ts: float
     src_ip: str
@@ -52,7 +53,7 @@ class _PacketRecord:
     payload: bytes
 
 
-@dataclass
+@dataclass(slots=True)
 class _FlowPacket:
     ts: float
     from_client: bool
@@ -61,7 +62,7 @@ class _FlowPacket:
     tls_app_bytes: int
 
 
-@dataclass
+@dataclass(slots=True)
 class _FlowState:
     client_ip: str
     server_ip: str
@@ -274,10 +275,31 @@ def _parse_frame(frame: bytes, link_type: int, ts: float) -> _PacketRecord | Non
     return None
 
 
-def _iter_classic_pcap_frames(data: bytes) -> Iterator[tuple[float, int, bytes]]:
-    if len(data) < 24:
-        raise ValueError("Capture file is too small to be a valid .pcap file.")
-    magic = struct.unpack("<I", data[:4])[0]
+# Bound individual reads, including those driven by malformed length fields.
+MAX_RECORD_BYTES = 16 * 1024 * 1024
+
+
+def _exact(stream: BinaryIO, length: int) -> bytes:
+    if not 0 <= length <= MAX_RECORD_BYTES:
+        raise ValueError("Invalid or oversized capture record")
+    data = stream.read(length)
+    if len(data) != length:
+        raise ValueError("Truncated capture record")
+    return data
+
+
+def iter_capture_frames(path: Path | str) -> Iterator[tuple[float, int, bytes]]:
+    """Stream (epoch seconds, link type, frame) in file order, without flow reconstruction."""
+    with Path(path).open("rb", buffering=1024 * 1024) as stream:
+        magic = struct.unpack("<I", _exact(stream, 4))[0]
+        if magic == PCAPNG_SHB_TYPE:
+            stream.seek(0)
+            yield from _iter_pcapng_frames(stream)
+        else:
+            yield from _iter_classic_pcap_frames(stream, magic)
+
+
+def _iter_classic_pcap_frames(stream: BinaryIO, magic: int) -> Iterator[tuple[float, int, bytes]]:
     if magic == PCAP_MAGIC_USEC_LE:
         endian, ts_div = "<", 1_000_000.0
     elif magic == PCAP_MAGIC_USEC_BE:
@@ -289,16 +311,12 @@ def _iter_classic_pcap_frames(data: bytes) -> Iterator[tuple[float, int, bytes]]
     else:
         raise ValueError(f"Unsupported pcap magic header: 0x{magic:08x}")
 
-    _vmaj, _vmin, _tz, _sig, _snaplen, link_type = struct.unpack(f"{endian}HHiIII", data[4:24])
-    pos = 24
-    while pos + 16 <= len(data):
-        ts_sec, ts_sub, incl_len, _orig_len = struct.unpack(f"{endian}IIII", data[pos : pos + 16])
-        pos += 16
-        if pos + incl_len > len(data):
-            break
-        frame = data[pos : pos + incl_len]
-        pos += incl_len
-        yield ts_sec + (ts_sub / ts_div), link_type, frame
+    *_, link_type = struct.unpack(f"{endian}HHiIII", _exact(stream, 20))
+    while header := stream.read(16):
+        if len(header) != 16:
+            raise ValueError("Truncated pcap packet header")
+        ts_sec, ts_sub, incl_len, _orig_len = struct.unpack(f"{endian}IIII", header)
+        yield ts_sec + (ts_sub / ts_div), link_type, _exact(stream, incl_len)
 
 
 def _parse_pcapng_idb_options(options_bytes: bytes, endian: str) -> tuple[float, float]:
@@ -324,53 +342,52 @@ def _parse_pcapng_idb_options(options_bytes: bytes, endian: str) -> tuple[float,
     return ts_unit, ts_offset
 
 
-def _iter_pcapng_frames(data: bytes) -> Iterator[tuple[float, int, bytes]]:
-    """Iterate frames from a PCAPNG capture (SHB + IDB + EPB/SPB blocks)."""
-    pos = 0
-    total = len(data)
+def _iter_pcapng_frames(stream: BinaryIO) -> Iterator[tuple[float, int, bytes]]:
+    """Iterate PCAPNG blocks, resetting interface state at each section."""
     endian = "<"
     interfaces: list[tuple[int, float, float]] = []
-
-    while pos + 12 <= total:
-        raw_type_le = struct.unpack("<I", data[pos : pos + 4])[0]
-        if raw_type_le == PCAPNG_SHB_TYPE:
-            if pos + 16 > total:
-                break
-            bom = struct.unpack("<I", data[pos + 8 : pos + 12])[0]
+    while header := stream.read(8):
+        if len(header) != 8:
+            raise ValueError("Truncated PCAPNG block header")
+        section = struct.unpack("<I", header[:4])[0] == PCAPNG_SHB_TYPE
+        if section:
+            bom = struct.unpack("<I", _exact(stream, 4))[0]
             if bom == PCAPNG_BYTE_ORDER_MAGIC_LE:
                 endian = "<"
             elif bom == PCAPNG_BYTE_ORDER_MAGIC_BE:
                 endian = ">"
             else:
-                raise ValueError(f"Invalid PCAPNG byte-order magic: 0x{bom:08x}")
-            block_len = struct.unpack(f"{endian}I", data[pos + 4 : pos + 8])[0]
-            if block_len < 28 or pos + block_len > total:
-                break
-            interfaces = []
-            pos += block_len
+                raise ValueError("Invalid PCAPNG byte-order magic")
+        block_type, length = struct.unpack(f"{endian}II", header)
+        if length < (28 if section else 12) or length % 4 or length > MAX_RECORD_BYTES:
+            raise ValueError("Invalid PCAPNG block length")
+        body = _exact(stream, length - (16 if section else 12))
+        if struct.unpack(f"{endian}I", _exact(stream, 4))[0] != length:
+            raise ValueError("Mismatched PCAPNG block lengths")
+        if section:
+            interfaces.clear()
             continue
-
-        block_type, block_len = struct.unpack(f"{endian}II", data[pos : pos + 8])
-        if block_len < 12 or pos + block_len > total:
-            break
-        body = data[pos + 8 : pos + block_len - 4]
-        pos += block_len
-
-        if block_type == PCAPNG_IDB_TYPE and len(body) >= 8:
+        if block_type == PCAPNG_IDB_TYPE:
+            if len(body) < 8:
+                raise ValueError("Short PCAPNG interface description")
             link_type, _reserved, _snap_len = struct.unpack(f"{endian}HHI", body[:8])
             ts_unit, ts_offset = _parse_pcapng_idb_options(body[8:], endian)
             interfaces.append((link_type, ts_unit, ts_offset))
-        elif block_type == PCAPNG_EPB_TYPE and len(body) >= 20:
+        elif block_type == PCAPNG_EPB_TYPE:
+            if len(body) < 20:
+                raise ValueError("Short PCAPNG enhanced packet")
             iface_id, ts_high, ts_low, cap_len, _orig_len = struct.unpack(
                 f"{endian}IIIII", body[:20]
             )
             if iface_id >= len(interfaces) or 20 + cap_len > len(body):
-                continue
+                raise ValueError("Invalid PCAPNG packet or interface")
             link_type, ts_unit, ts_offset = interfaces[iface_id]
             ticks = (ts_high << 32) | ts_low
             ts = ts_offset + ticks * ts_unit
             yield ts, link_type, body[20 : 20 + cap_len]
-        elif block_type == PCAPNG_SPB_TYPE and len(body) >= 4 and interfaces:
+        elif block_type == PCAPNG_SPB_TYPE:
+            if len(body) < 4 or not interfaces:
+                raise ValueError("Invalid PCAPNG simple packet")
             orig_len = struct.unpack(f"{endian}I", body[:4])[0]
             cap_len = min(len(body) - 4, orig_len)
             link_type, _ts_unit, _ts_offset = interfaces[0]
@@ -384,7 +401,7 @@ def _extract_tls_bursts(
 ) -> list[TlsBurstEvent]:
     """Reconstruct turn-by-turn client uplink -> server downlink TLS bursts."""
     bursts: list[TlsBurstEvent] = []
-    pkts = [p for p in flow.packets if p.payload_len > 0]
+    pkts = flow.packets  # Only payload-bearing packets enter the flow.
     if not pkts:
         return bursts
 
@@ -451,7 +468,7 @@ def _extract_action_events(
     turn_gap_s: float = 0.35,
 ) -> list[ActionEvent]:
     """Convert non-TLS internal/external request-response flows into ActionEvent turns."""
-    pkts = [p for p in flow.packets if p.payload_len > 0]
+    pkts = flow.packets  # Only payload-bearing packets enter the flow.
     if not pkts:
         return []
 
@@ -507,18 +524,9 @@ def read_pcap(
 ) -> list[TelemetryEvent]:
     """Read a .pcap or .pcapng capture and normalize frames into TLS bursts and ActionEvents."""
     cfg = policy or PolicyConfig()
-    data = Path(path).read_bytes()
-    if len(data) < 12:
-        raise ValueError(f"File {path} is too small to be a valid .pcap/.pcapng capture.")
-
-    magic = struct.unpack("<I", data[:4])[0]
-    frame_iter = (
-        _iter_pcapng_frames(data) if magic == PCAPNG_SHB_TYPE else _iter_classic_pcap_frames(data)
-    )
-
     flows: dict[tuple[str, int, str, int, int], _FlowState] = {}
 
-    for ts, link_type, frame in frame_iter:
+    for ts, link_type, frame in iter_capture_frames(path):
         pkt = _parse_frame(frame, link_type, ts)
         if pkt is None:
             continue
@@ -584,6 +592,7 @@ def read_pcap(
             events.extend(_extract_tls_bursts(flow, cfg))
         else:
             events.extend(_extract_action_events(flow, cfg))
+        flow.packets.clear()
 
     events.sort(key=lambda ev: ev.timestamp)
     return events

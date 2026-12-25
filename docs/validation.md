@@ -74,3 +74,5 @@ Each adapter gets its own matrix. Each host contributes one decision per session
 This is a batch host-session rate, not a count of live notifications. Repeated views of one session never increase another adapter's denominator. See the [development ablation study](ablation.md) for paired detector comparisons. Additional independent cohorts, transition-level labels and a published held-out evaluation are still pending.
 
 For proposed enterprise cohorts, see the [independent evaluation protocol and metadata-only preflight](independent-study.md). The protocol is not frozen.
+
+For development input locks, severity regression gates and group bootstrap intervals, see [reproducible development studies](validation-infrastructure.md).
