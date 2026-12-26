@@ -22,6 +22,8 @@
 
 ## Metadata-only preflight
 
+For a single-workstation feasibility study use the [developer pilot workflow](developer-pilot.md). It does not create a reserve or replace the multi-group preflight below.
+
 Have the custodian run this in the private environment, once per enterprise manifest:
 
 ```bash

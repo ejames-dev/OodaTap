@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- [Developer pilot preparation](docs/developer-pilot.md): check coverage and reconcile two blind review sheets before preparing a development-only manifest.
 - [Development study tooling](docs/validation-infrastructure.md): `lock-study`, `study` and `compare-studies` for reproducible input checks, group bootstrap intervals and regression gates.
 - `scan-capture` and incremental PCAP/PCAPNG frame reading. Truncated records and oversized frames/blocks now fail instead of silently producing partial results. Full detection still retains flow state and events.
 - Opt-in [evidence annotations](docs/evidence-annotations.md) for CLI, HTML and ECS reports, explaining fallback dependence and visibility gaps without changing decisions.
