@@ -27,7 +27,8 @@ def detect_format(path: Path | str) -> str:
     if not file_path.exists():
         raise FileNotFoundError(f"Telemetry file not found: {file_path}")
 
-    header = file_path.read_bytes()[:4]
+    with file_path.open("rb") as stream:
+        header = stream.read(4)
     if len(header) == 4:
         magic = struct.unpack("<I", header)[0]
         if magic == PCAPNG_SHB_TYPE:

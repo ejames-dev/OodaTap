@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from contextlib import contextmanager
 from math import isfinite
 from pathlib import Path
@@ -18,10 +19,19 @@ from oodatap.benchmark.evaluate import run_benchmark
 from oodatap.benchmark.generator import generate_corpus
 from oodatap.benchmark.iot23 import REVISION, prepare_iot23
 from oodatap.benchmark.performance import run_performance
+from oodatap.benchmark.study import (
+    StudyLock,
+    StudyReport,
+    compare_reports,
+    lock_study,
+    read_record,
+    run_study,
+)
 from oodatap.benchmark.validation import CorpusError, run_validation
 from oodatap.detectors.engine import OodaTapEngine
 from oodatap.ingest.base import load_events
 from oodatap.ingest.jsonl import write_jsonl
+from oodatap.ingest.pcap import iter_capture_frames
 from oodatap.policy import load_policy
 from oodatap.report.annotations import annotate_evidence
 from oodatap.report.ecs import write_ecs_jsonl
@@ -304,6 +314,68 @@ def validate(
             manifest, split="held-out" if held_out else "development", policy=cfg
         )
     _emit_aggregate(result.model_dump_json(indent=2), output)
+
+
+@app.command()
+def scan_capture(source: Path = typer.Argument(..., exists=True, dir_okay=False)) -> None:
+    """Count PCAP/PCAPNG frames offline, without flow reconstruction or detection."""
+    frames = captured = 0
+    try:
+        for _, _, frame in iter_capture_frames(source):
+            frames += 1
+            captured += len(frame)
+        size = source.stat().st_size
+    except (OSError, ValueError, OverflowError):
+        raise typer.BadParameter("Unreadable, unsupported or malformed capture.") from None
+    typer.echo(json.dumps({"file_bytes": size, "frames": frames, "captured_frame_bytes": captured}))
+
+
+@app.command("lock-study")
+def lock_study_inputs(
+    manifest: Path = typer.Argument(...),
+    policy: Path | None = typer.Option(None, "--policy", "-p"),
+    output: Path = typer.Option(..., "--out", "-o", help="New private development lock file."),
+) -> None:
+    """Pin development inputs, effective policy and runtime without scoring telemetry."""
+    with _evaluation_policy(policy) as cfg:
+        lock = lock_study(manifest, cfg)
+    _emit_aggregate(lock.model_dump_json(indent=2), output)
+
+
+@app.command()
+def study(
+    manifest: Path = typer.Argument(...),
+    lock: Path = typer.Option(..., "--lock"),
+    policy: Path | None = typer.Option(None, "--policy", "-p"),
+    output: Path | None = typer.Option(None, "--out", "-o"),
+    allow_version_change: bool = typer.Option(
+        False,
+        "--allow-version-change",
+        help="Candidate run only: allow a different runtime, never different data or policy.",
+    ),
+) -> None:
+    """Run a locked development comparison with group bootstrap intervals."""
+    with _evaluation_policy(policy) as cfg:
+        result = run_study(
+            manifest, cfg, read_record(lock, StudyLock), allow_version_change=allow_version_change
+        )
+    _emit_aggregate(result.model_dump_json(indent=2), output)
+
+
+@app.command()
+def compare_studies(
+    baseline: Path = typer.Argument(...),
+    candidate: Path = typer.Argument(...),
+    output: Path | None = typer.Option(None, "--out", "-o"),
+) -> None:
+    """Compare locked reports. Exit 1 for alert or intrusion count regressions."""
+    with _evaluation_policy(None):
+        result = compare_reports(
+            read_record(baseline, StudyReport), read_record(candidate, StudyReport)
+        )
+    _emit_aggregate(json.dumps(result, indent=2), output)
+    if result["regression"]:
+        raise typer.Exit(code=1)
 
 
 @app.command()
